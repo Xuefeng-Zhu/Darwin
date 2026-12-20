@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { ask } from './nexus.mjs'
+import { ask } from '../../nexus.mjs'
 export const base = JSON.parse(readFileSync('public/mono/checkout.json', 'utf8'))
 export const presets = {
   A: {

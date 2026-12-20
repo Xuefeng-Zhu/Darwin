@@ -1,6 +1,6 @@
-# Darwin · Checkout lab
+# Darwin · Website lab
 
-Darwin helps a storefront engineer compare checkout flows before shipping. Three designs compete on the same order tasks. A fourth combines traits using the measured results. A design must pass all eight checks before it can win.
+Darwin compares three navigation or checkout designs in Chrome. A fourth combines traits using the measured results. Every check must pass for a design to win.
 
 ## Local start
 
@@ -13,7 +13,17 @@ npm run lab
 
 Open [the lab](http://127.0.0.1:4387/). The local server binds only to 127.0.0.1. No key is needed to explore the recorded run, retry the local presets, or verify the measurements. Use a different port with `PORT=4388 npm run lab`. Keep demo data fictional. No real payment service is involved.
 
-## Try it
+## Try a public URL
+
+1. Enter a public, non-sensitive website address such as `https://www.python.org/` and choose **Analyze URL**. Choose one to three visible text links. For the developer onboarding example select Contributing, Developer’s Guide and Issue Tracker.
+2. Select local presets or Nexus Auto. The app tests the original page, a two-link bar, a collapsible menu and a single-link dock. The last design can combine a different layout with all selected destinations. Nexus receives target IDs, text lengths, vertical positions and design metrics. It chooses constrained traits, link order and coverage. The layout families and link budgets for the three initial designs are fixed.
+3. Select **Replay** to inspect the actual frames or **Compare** to export an HTML navigation fragment. Review the links and styles before using the fragment on your own site. Exports never modify the origin.
+
+The server downloads public HTML and a limited number of stylesheets and images without sending browser cookies. Local snapshots and reports are kept under the ignored `.data` folder. No forms, browser login, client-side app scripts or transactions are supported. The static layout can differ substantially from the interactive page. Some sites provide no usable content without scripts.
+
+Each path starts at the top of a separate 1280 × 800 viewport. A visible target gets a click. Otherwise the runner opens the shortcut menu when available or scrolls down by up to 640 pixels at a time. The check matches a local receipt to the captured URL without visiting the destination. Separate checks cover retained paths and mobile layout at 390 pixels. The score measures this scripted policy on the selected links only. It cannot establish conversion, human discovery time or the availability of external destinations. Winners are chosen by total actions, with ties favoring the baseline, then the evolved design.
+
+## Try the included checkout
 
 1. Click **Replay**, select **Apply MONO10**, and press **Play**. The baseline takes twelve actions. The selected checkout finishes after eight. Scrubbing follows action count, not elapsed time.
 2. Inspect a check mark in the results table. Each cell opens the browser screenshot, counts, and interaction trail. Click a candidate header to interact with the checkout at full size or switch customer profiles.

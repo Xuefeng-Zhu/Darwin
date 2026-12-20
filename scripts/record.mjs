@@ -1,7 +1,7 @@
 // Re-execute approved designs locally. Frames are never synthesized or sent to a model.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { chromium } from 'playwright'
-import { exercise } from '../engine/check.mjs'
+import { exercise } from '../engine/projects/mono/check.mjs'
 import assert from 'node:assert/strict'
 const runId = process.argv[2]
 assert.match(runId, /^[a-f0-9-]{36}$/)

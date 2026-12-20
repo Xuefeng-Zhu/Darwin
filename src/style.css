@@ -859,3 +859,139 @@ dialog.wide {
     font-size: 11px;
   }
 }
+.importer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+  padding: 10px 18px;
+  background: white;
+  border: 1px solid #ced1db;
+  border-radius: 13px;
+  color: #666;
+}
+.importer:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px #153ef00b;
+}
+.importer input,
+.setup input {
+  font: inherit;
+  color: #101423;
+  padding: 10px 0;
+  border: none;
+  min-width: 0;
+  flex: 1;
+  font-size: 18px;
+}
+.importer input:focus {
+  outline: none;
+}
+.example {
+  padding: 10px 8px;
+  font-size: 15px;
+  font-weight: 550;
+}
+.setup input {
+  border: 1px solid #cfd3df;
+  padding: 12px;
+  width: 100%;
+  border-radius: 9px;
+  font-size: 16px;
+}
+.targetList {
+  margin: 10px 0;
+  overflow: auto;
+  max-height: min(33vh, 325px);
+}
+.targetList button {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  font-weight: 500;
+  padding: 10px;
+  border-radius: 6px;
+}
+.targetList i {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border: 1px solid #bdc1cf;
+  border-radius: 4px;
+  flex: none;
+}
+.targetList small {
+  margin-left: auto;
+  white-space: nowrap;
+  color: #72798b;
+}
+.targetList button:hover,
+.targetList button[aria-pressed='true'],
+.picks button {
+  background: #eef3ff;
+  color: var(--blue);
+}
+.targetList button[aria-pressed='true'] i {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+}
+.picks {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+.picks button {
+  padding: 5px 7px;
+  font-size: 13px;
+  border-radius: 5px;
+}
+.web .preview,
+.web .rframe {
+  aspect-ratio: 1280/800;
+}
+.web .preview iframe {
+  width: 1280px;
+  height: 800px;
+}
+.web .wide {
+  width: min(96%, 1420px);
+}
+.web .duo .path {
+  justify-content: space-between;
+}
+.web .tabs {
+  flex-wrap: wrap;
+}
+.web h1 {
+  overflow-wrap: anywhere;
+}
+.web .fullview {
+  height: 58vh;
+}
+@media (max-width: 720px) {
+  .importer {
+    flex-wrap: wrap;
+    padding: 10px;
+    gap: 6px;
+  }
+  .importer input {
+    flex-basis: 80%;
+    font-size: 16px;
+  }
+  .example {
+    font-size: 13px;
+  }
+  .web .hero {
+    flex-wrap: wrap;
+  }
+  .web .duo .path {
+    flex-wrap: wrap;
+  }
+  .web .rlabel {
+    flex-wrap: wrap;
+  }
+}

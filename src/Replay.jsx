@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { Play, Pause, RotateCcw } from 'lucide-react'
 
-export default function Replay({ exp, scenarios, labels }) {
-  const [path, setPath] = useState('coupon')
+export default function Replay({ exp, scenarios, labels, project }) {
+  const [path, setPath] = useState(project.defaultPath)
   const [step, setStep] = useState(0)
   const [playing, setPlaying] = useState(false)
   const tracks = ['baseline', exp.winner].map((id) => ({
@@ -20,7 +20,7 @@ export default function Replay({ exp, scenarios, labels }) {
   return (
     <div className="note replay">
       <div className="tabs">
-        {['guest', 'returning', 'coupon'].map((k) => (
+        {project.paths.map((k) => (
           <button
             className={k === path ? 'chosen' : ''}
             key={k}
@@ -52,7 +52,13 @@ export default function Replay({ exp, scenarios, labels }) {
               />
               {frame < trail.length && <img alt="" hidden src={url(id, frame + 1)} />}
               <div className={'rstep ' + (step >= trail.length ? 'green' : '')}>
-                {step >= trail.length ? 'Order confirmed' : !step ? 'Start' : trail[frame - 1]}
+                {step >= trail.length
+                  ? project.sourceUrl
+                    ? 'Link verified'
+                    : 'Order confirmed'
+                  : !step
+                    ? 'Start'
+                    : trail[frame - 1]}
               </div>
             </div>
           )
@@ -87,7 +93,7 @@ export default function Replay({ exp, scenarios, labels }) {
         </code>
       </div>
       <small>
-        Recorded browser frames aligned by action count. Playback speed does not measure shopper
+        Recorded browser frames aligned by action count. Playback speed does not measure elapsed
         time.
       </small>
     </div>

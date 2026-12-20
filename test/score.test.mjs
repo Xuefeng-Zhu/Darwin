@@ -1,8 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { chooseWinner, summarize } from '../engine/score.mjs'
-import { scenarios } from '../engine/check.mjs'
-import { base, validate } from '../engine/variants.mjs'
+import { mono } from '../engine/projects/mono/index.mjs'
+import { chooseWinner as choose, summarize as score } from '../engine/score.mjs'
+import { scenarios } from '../engine/projects/mono/check.mjs'
+import { base, validate } from '../engine/projects/mono/variants.mjs'
+const chooseWinner = (r) => choose(r, mono),
+  summarize = (c) => score(c, mono)
 const checks = (n) => Object.keys(scenarios).map((id) => ({ id, pass: true, actions: n }))
 test('gate rejects missing, duplicate and failed checks', () => {
   const ok = checks(2)
@@ -25,7 +28,8 @@ test('designs cannot inject markup or change prices', () => {
   assert.deepEqual(validate({ ...base, cents: 1 }), base)
   assert.throws(() => validate({ ...base, tone: '<script>' }))
 })
-import { select } from '../engine/lab.mjs'
+const select = (r, g) => rank(r, g, mono)
+import { select as rank } from '../engine/lab.mjs'
 import { readFileSync, existsSync } from 'node:fs'
 test('goal is respected, even for a slower total path', () => {
   const a = checks(4),

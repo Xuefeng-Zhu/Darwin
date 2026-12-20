@@ -3,8 +3,10 @@ import { chromium } from 'playwright'
 import { createServer } from 'node:http'
 import { readFileSync, existsSync } from 'node:fs'
 import assert from 'node:assert/strict'
-import { exercise, scenarios } from '../engine/check.mjs'
-import { summarize } from '../engine/score.mjs'
+import { exercise, scenarios } from '../engine/projects/mono/check.mjs'
+import { mono } from '../engine/projects/mono/index.mjs'
+const summarize = (c) => score(c, mono)
+import { summarize as score } from '../engine/score.mjs'
 
 const sample = JSON.parse(readFileSync('example/report.json'))
 const types = {

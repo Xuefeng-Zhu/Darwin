@@ -1,20 +1,19 @@
 import { chromium } from 'playwright'
 import { existsSync, mkdirSync, writeFileSync, renameSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
-import { base, presets, propose, evolve } from './variants.mjs'
-import { scenarios, exercise } from './check.mjs'
 import { chooseWinner, summarize } from './score.mjs'
-export function select(results, goal) {
-  if (goal === 'balanced') return chooseWinner(results)
-  const valid = Object.entries(results).filter(([, r]) => summarize(r).eligible)
+export function select(results, goal, project) {
+  if (goal === 'balanced') return chooseWinner(results, project)
+  const valid = Object.entries(results).filter(([, r]) => summarize(r, project).eligible)
   if (!valid.length) return null
   const cost = (r) => r.find((c) => c.id === goal).actions
   const best = Math.min(...valid.map(([, r]) => cost(r)))
-  return chooseWinner(Object.fromEntries(valid.filter(([, r]) => cost(r) === best)))
+  return chooseWinner(Object.fromEntries(valid.filter(([, r]) => cost(r) === best)), project)
 }
-export function newRun(mode, goal) {
+export function newRun(mode, goal, project) {
   return {
     id: randomUUID(),
+    project,
     mode,
     goal,
     started: new Date().toISOString(),
@@ -25,6 +24,8 @@ export function newRun(mode, goal) {
   }
 }
 export async function run(exp, origin) {
+  const { project } = exp
+  const { base, presets, propose, evolve, scenarios, exercise, paths } = project
   const folder = '.data/runs/' + exp.id
   mkdirSync(folder, { recursive: true })
   function record(message) {
@@ -47,18 +48,32 @@ export async function run(exp, origin) {
           id === 'baseline' ? null : row.design,
           key,
           folder + '/' + id + '-' + key + '.jpg',
-          ['guest', 'coupon', 'returning'].includes(key) ? folder + '/' + id + '-' + key : null,
+          paths.includes(key) ? folder + '/' + id + '-' + key : null,
         )
         row.checks.push(result)
       }
       delete row.testing
-      row.stats = summarize(row.checks)
-      row.costs = Object.fromEntries(row.checks.slice(0, 3).map((c) => [c.id, c.actions]))
-      record(id + ' · ' + row.stats.passed + '/8 checks · ' + row.stats.actions + ' actions')
+      if (project.snippet && id !== 'baseline') row.snippet = project.snippet(row.design)
+      row.stats = summarize(row.checks, project)
+      row.costs = Object.fromEntries(
+        row.checks.filter((c) => paths.includes(c.id)).map((c) => [c.id, c.actions]),
+      )
+      record(
+        id +
+          ' · ' +
+          row.stats.passed +
+          '/' +
+          row.stats.total +
+          ' checks · ' +
+          row.stats.actions +
+          ' actions',
+      )
     }
     exp.rows.baseline = {
       design: base,
-      reason: 'Current Mono checkout, loaded from checkout.json.',
+      reason: project.sourceUrl
+        ? 'Read-only copy of ' + project.sourceUrl
+        : 'Current Mono checkout, loaded from checkout.json.',
     }
     await test('baseline')
     if (!exp.rows.baseline.stats.eligible)
@@ -98,13 +113,16 @@ export async function run(exp, origin) {
       ? await propose('evolved', exp.goal, facts)
       : {
           design: evolve(parents),
-          reason: 'Combine the fastest guest form with saved details and an open promo field.',
+          reason: project.sourceUrl
+            ? 'Combine direct access with the full menu link set.'
+            : 'Combine the fastest guest form with saved details and an open promo field.',
         }
     exp.phase = 4
     await test('evolved')
     exp.winner = select(
       Object.fromEntries(Object.entries(exp.rows).map(([id, r]) => [id, r.checks])),
       exp.goal,
+      project,
     )
     exp.replay = !!exp.winner && exp.winner !== 'baseline'
     exp.status = 'done'
