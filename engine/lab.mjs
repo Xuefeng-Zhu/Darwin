@@ -1,0 +1,122 @@
+import { chromium } from 'playwright'
+import { existsSync, mkdirSync, writeFileSync, renameSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
+import { base, presets, propose, evolve } from './variants.mjs'
+import { scenarios, exercise } from './check.mjs'
+import { chooseWinner, summarize } from './score.mjs'
+export function select(results, goal) {
+  if (goal === 'balanced') return chooseWinner(results)
+  const valid = Object.entries(results).filter(([, r]) => summarize(r).eligible)
+  if (!valid.length) return null
+  const cost = (r) => r.find((c) => c.id === goal).actions
+  const best = Math.min(...valid.map(([, r]) => cost(r)))
+  return chooseWinner(Object.fromEntries(valid.filter(([, r]) => cost(r) === best)))
+}
+export function newRun(mode, goal) {
+  return {
+    id: randomUUID(),
+    mode,
+    goal,
+    started: new Date().toISOString(),
+    phase: 0,
+    status: 'running',
+    rows: {},
+    events: [],
+  }
+}
+export async function run(exp, origin) {
+  const folder = '.data/runs/' + exp.id
+  mkdirSync(folder, { recursive: true })
+  function record(message) {
+    exp.events.push({ ms: Date.now() - Date.parse(exp.started), message })
+  }
+  let browser
+  try {
+    record('Starting isolated browser contexts')
+    const installed =
+      existsSync('/Applications/Google Chrome.app') || existsSync('/usr/bin/google-chrome')
+    browser = await chromium.launch({ channel: installed ? 'chrome' : undefined, headless: true })
+    async function test(id) {
+      const row = exp.rows[id]
+      row.checks = []
+      for (const key of Object.keys(scenarios)) {
+        row.testing = key
+        const result = await exercise(
+          browser,
+          origin,
+          id === 'baseline' ? null : row.design,
+          key,
+          folder + '/' + id + '-' + key + '.jpg',
+          ['guest', 'coupon', 'returning'].includes(key) ? folder + '/' + id + '-' + key : null,
+        )
+        row.checks.push(result)
+      }
+      delete row.testing
+      row.stats = summarize(row.checks)
+      row.costs = Object.fromEntries(row.checks.slice(0, 3).map((c) => [c.id, c.actions]))
+      record(id + ' · ' + row.stats.passed + '/8 checks · ' + row.stats.actions + ' actions')
+    }
+    exp.rows.baseline = {
+      design: base,
+      reason: 'Current Mono checkout, loaded from checkout.json.',
+    }
+    await test('baseline')
+    if (!exp.rows.baseline.stats.eligible)
+      throw Error(
+        'Baseline did not pass the full suite. Inspect its evidence before running candidates.',
+      )
+    exp.phase = 1
+    const live = exp.mode === 'nexus'
+    const ids = Object.keys(presets)
+    record(
+      live
+        ? 'Requesting three designs from Nexus Auto'
+        : 'Loading three reproducible local designs',
+    )
+    const all = await Promise.allSettled(
+      ids.map(async (id) => {
+        exp.rows[id] = live
+          ? await propose(id, exp.goal)
+          : { design: presets[id], reason: 'Local reference design.' }
+        record(id + ' · ' + (exp.rows[id].model || 'local'))
+      }),
+    )
+    for (const res of all) if (res.status === 'rejected') throw res.reason
+    exp.phase = 2
+    const checked = await Promise.allSettled(ids.map(test))
+    for (const res of checked) if (res.status === 'rejected') throw res.reason
+    const parents = Object.fromEntries(ids.map((id) => [id, exp.rows[id]]))
+    exp.phase = 3
+    record('Combining traits using the observed action counts and checks')
+    const facts = Object.fromEntries(
+      Object.entries(parents).map(([id, { design, stats, costs, checks }]) => [
+        id,
+        { design, stats, costs, failed: checks.filter((c) => !c.pass).map((c) => c.id) },
+      ]),
+    )
+    exp.rows.evolved = live
+      ? await propose('evolved', exp.goal, facts)
+      : {
+          design: evolve(parents),
+          reason: 'Combine the fastest guest form with saved details and an open promo field.',
+        }
+    exp.phase = 4
+    await test('evolved')
+    exp.winner = select(
+      Object.fromEntries(Object.entries(exp.rows).map(([id, r]) => [id, r.checks])),
+      exp.goal,
+    )
+    exp.replay = !!exp.winner && exp.winner !== 'baseline'
+    exp.status = 'done'
+    record('Verified winner · ' + exp.winner)
+  } catch (e) {
+    exp.error = e.message.split('\n')[0].slice(0, 200)
+    exp.status = 'error'
+    record(exp.error)
+  } finally {
+    await browser?.close().catch(() => {})
+    exp.finished = new Date().toISOString()
+    writeFileSync(folder + '/report.tmp', JSON.stringify(exp, null, 2))
+    renameSync(folder + '/report.tmp', folder + '/report.json')
+  }
+}

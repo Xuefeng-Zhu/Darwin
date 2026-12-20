@@ -1,0 +1,807 @@
+{
+  "id": "afc3519d-d621-4c0f-8e2f-78c74afcf71f",
+  "mode": "nexus",
+  "goal": "balanced",
+  "started": "2026-12-20T23:08:36.862Z",
+  "phase": 4,
+  "status": "done",
+  "rows": {
+    "baseline": {
+      "design": {
+        "layout": "guided",
+        "address": "button",
+        "name": "split",
+        "promo": "hidden",
+        "review": true,
+        "tone": "ink"
+      },
+      "reason": "Current Mono checkout, loaded from checkout.json.",
+      "checks": [
+        {
+          "id": "guest",
+          "pass": true,
+          "actions": 9,
+          "trail": [
+            "Fill email",
+            "Continue",
+            "Fill first",
+            "Fill last",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Continue",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "returning",
+          "pass": true,
+          "actions": 4,
+          "trail": [
+            "Continue",
+            "Use saved",
+            "Continue",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "coupon",
+          "pass": true,
+          "actions": 12,
+          "trail": [
+            "Fill email",
+            "Continue",
+            "Fill first",
+            "Fill last",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Continue",
+            "Add promo code",
+            "Fill promo",
+            "Apply",
+            "Place order — $134.10"
+          ],
+          "orders": 1,
+          "cents": 13410
+        },
+        {
+          "id": "badCoupon",
+          "pass": true,
+          "actions": 12,
+          "trail": [
+            "Fill email",
+            "Continue",
+            "Fill first",
+            "Fill last",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Continue",
+            "Add promo code",
+            "Fill promo",
+            "Apply",
+            "Place order — $149.00"
+          ],
+          "orders": 0
+        },
+        {
+          "id": "badZip",
+          "pass": true,
+          "actions": 8,
+          "trail": [
+            "Fill email",
+            "Continue",
+            "Fill first",
+            "Fill last",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Continue"
+          ],
+          "orders": 0
+        },
+        {
+          "id": "duplicate",
+          "pass": true,
+          "actions": 9,
+          "trail": [
+            "Fill email",
+            "Continue",
+            "Fill first",
+            "Fill last",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Continue",
+            "Submit twice"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "mobile",
+          "pass": true,
+          "actions": 9,
+          "trail": [
+            "Fill email",
+            "Continue",
+            "Fill first",
+            "Fill last",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Continue",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "edit",
+          "pass": true,
+          "actions": 5,
+          "trail": [
+            "Continue",
+            "Use saved",
+            "Fill street",
+            "Continue",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        }
+      ],
+      "stats": {
+        "passed": 8,
+        "total": 8,
+        "eligible": true,
+        "actions": 25
+      },
+      "costs": {
+        "guest": 9,
+        "returning": 4,
+        "coupon": 12
+      }
+    },
+    "C": {
+      "design": {
+        "layout": "single",
+        "address": "card",
+        "name": "split",
+        "promo": "hidden",
+        "review": false,
+        "tone": "blue"
+      },
+      "reason": "Card address lets returning buyers order immediately with saved details, while single layout without review minimizes steps.",
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tokens": 473,
+      "ms": 1070,
+      "checks": [
+        {
+          "id": "guest",
+          "pass": true,
+          "actions": 7,
+          "trail": [
+            "Fill email",
+            "Fill first",
+            "Fill last",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "returning",
+          "pass": true,
+          "actions": 1,
+          "trail": [
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "coupon",
+          "pass": true,
+          "actions": 10,
+          "trail": [
+            "Fill email",
+            "Fill first",
+            "Fill last",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Add promo code",
+            "Fill promo",
+            "Apply",
+            "Place order — $134.10"
+          ],
+          "orders": 1,
+          "cents": 13410
+        },
+        {
+          "id": "badCoupon",
+          "pass": true,
+          "actions": 10,
+          "trail": [
+            "Fill email",
+            "Fill first",
+            "Fill last",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Add promo code",
+            "Fill promo",
+            "Apply",
+            "Place order — $149.00"
+          ],
+          "orders": 0
+        },
+        {
+          "id": "badZip",
+          "pass": true,
+          "actions": 7,
+          "trail": [
+            "Fill email",
+            "Fill first",
+            "Fill last",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Place order — $149.00"
+          ],
+          "orders": 0
+        },
+        {
+          "id": "duplicate",
+          "pass": true,
+          "actions": 7,
+          "trail": [
+            "Fill email",
+            "Fill first",
+            "Fill last",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Submit twice"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "mobile",
+          "pass": true,
+          "actions": 7,
+          "trail": [
+            "Fill email",
+            "Fill first",
+            "Fill last",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "edit",
+          "pass": true,
+          "actions": 4,
+          "trail": [
+            "Edit",
+            "Fill street",
+            "Save address",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        }
+      ],
+      "stats": {
+        "passed": 8,
+        "total": 8,
+        "eligible": true,
+        "actions": 18
+      },
+      "costs": {
+        "guest": 7,
+        "returning": 1,
+        "coupon": 10
+      }
+    },
+    "A": {
+      "design": {
+        "layout": "single",
+        "address": "prefill",
+        "name": "full",
+        "promo": "visible",
+        "review": false,
+        "tone": "ink"
+      },
+      "reason": "Full name minimizes guest fills, visible promo avoids a reveal click, and required settings keep checkout one page.",
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tokens": 704,
+      "ms": 1272,
+      "checks": [
+        {
+          "id": "guest",
+          "pass": true,
+          "actions": 6,
+          "trail": [
+            "Fill email",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "returning",
+          "pass": true,
+          "actions": 1,
+          "trail": [
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "coupon",
+          "pass": true,
+          "actions": 8,
+          "trail": [
+            "Fill email",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Fill promo",
+            "Apply",
+            "Place order — $134.10"
+          ],
+          "orders": 1,
+          "cents": 13410
+        },
+        {
+          "id": "badCoupon",
+          "pass": true,
+          "actions": 8,
+          "trail": [
+            "Fill email",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Fill promo",
+            "Apply",
+            "Place order — $149.00"
+          ],
+          "orders": 0
+        },
+        {
+          "id": "badZip",
+          "pass": true,
+          "actions": 6,
+          "trail": [
+            "Fill email",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Place order — $149.00"
+          ],
+          "orders": 0
+        },
+        {
+          "id": "duplicate",
+          "pass": true,
+          "actions": 6,
+          "trail": [
+            "Fill email",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Submit twice"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "mobile",
+          "pass": true,
+          "actions": 6,
+          "trail": [
+            "Fill email",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "edit",
+          "pass": true,
+          "actions": 2,
+          "trail": [
+            "Fill street",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        }
+      ],
+      "stats": {
+        "passed": 8,
+        "total": 8,
+        "eligible": true,
+        "actions": 15
+      },
+      "costs": {
+        "guest": 6,
+        "returning": 1,
+        "coupon": 8
+      }
+    },
+    "B": {
+      "design": {
+        "layout": "guided",
+        "address": "card",
+        "name": "full",
+        "promo": "visible",
+        "review": true,
+        "tone": "navy"
+      },
+      "reason": "Guided navy flow with visible promo, single full-name field, and card address keeps guest coupon checkout simple while helping returning buyers.",
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tokens": 890,
+      "ms": 1445,
+      "checks": [
+        {
+          "id": "guest",
+          "pass": true,
+          "actions": 8,
+          "trail": [
+            "Fill email",
+            "Continue",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Continue",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "returning",
+          "pass": true,
+          "actions": 1,
+          "trail": [
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "coupon",
+          "pass": true,
+          "actions": 10,
+          "trail": [
+            "Fill email",
+            "Continue",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Continue",
+            "Fill promo",
+            "Apply",
+            "Place order — $134.10"
+          ],
+          "orders": 1,
+          "cents": 13410
+        },
+        {
+          "id": "badCoupon",
+          "pass": true,
+          "actions": 10,
+          "trail": [
+            "Fill email",
+            "Continue",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Continue",
+            "Fill promo",
+            "Apply",
+            "Place order — $149.00"
+          ],
+          "orders": 0
+        },
+        {
+          "id": "badZip",
+          "pass": true,
+          "actions": 7,
+          "trail": [
+            "Fill email",
+            "Continue",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Continue"
+          ],
+          "orders": 0
+        },
+        {
+          "id": "duplicate",
+          "pass": true,
+          "actions": 8,
+          "trail": [
+            "Fill email",
+            "Continue",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Continue",
+            "Submit twice"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "mobile",
+          "pass": true,
+          "actions": 8,
+          "trail": [
+            "Fill email",
+            "Continue",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Continue",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "edit",
+          "pass": true,
+          "actions": 4,
+          "trail": [
+            "Edit",
+            "Fill street",
+            "Save address",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        }
+      ],
+      "stats": {
+        "passed": 8,
+        "total": 8,
+        "eligible": true,
+        "actions": 19
+      },
+      "costs": {
+        "guest": 8,
+        "returning": 1,
+        "coupon": 10
+      }
+    },
+    "evolved": {
+      "design": {
+        "layout": "single",
+        "address": "prefill",
+        "name": "full",
+        "promo": "visible",
+        "review": false,
+        "tone": "navy"
+      },
+      "reason": "Combines A's efficient single-step prefill/full/visible/no-review flow with B's navy tone, minimizing guest and coupon fills plus returning-buyer clicks.",
+      "model": "glm-5p3",
+      "tokens": 665,
+      "ms": 2559,
+      "checks": [
+        {
+          "id": "guest",
+          "pass": true,
+          "actions": 6,
+          "trail": [
+            "Fill email",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "returning",
+          "pass": true,
+          "actions": 1,
+          "trail": [
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "coupon",
+          "pass": true,
+          "actions": 8,
+          "trail": [
+            "Fill email",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Fill promo",
+            "Apply",
+            "Place order — $134.10"
+          ],
+          "orders": 1,
+          "cents": 13410
+        },
+        {
+          "id": "badCoupon",
+          "pass": true,
+          "actions": 8,
+          "trail": [
+            "Fill email",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Fill promo",
+            "Apply",
+            "Place order — $149.00"
+          ],
+          "orders": 0
+        },
+        {
+          "id": "badZip",
+          "pass": true,
+          "actions": 6,
+          "trail": [
+            "Fill email",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Place order — $149.00"
+          ],
+          "orders": 0
+        },
+        {
+          "id": "duplicate",
+          "pass": true,
+          "actions": 6,
+          "trail": [
+            "Fill email",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Submit twice"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "mobile",
+          "pass": true,
+          "actions": 6,
+          "trail": [
+            "Fill email",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "edit",
+          "pass": true,
+          "actions": 2,
+          "trail": [
+            "Fill street",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        }
+      ],
+      "stats": {
+        "passed": 8,
+        "total": 8,
+        "eligible": true,
+        "actions": 15
+      },
+      "costs": {
+        "guest": 6,
+        "returning": 1,
+        "coupon": 8
+      }
+    }
+  },
+  "events": [
+    {
+      "ms": 0,
+      "message": "Starting isolated browser contexts"
+    },
+    {
+      "ms": 3532,
+      "message": "baseline · 8/8 checks · 25 actions"
+    },
+    {
+      "ms": 3532,
+      "message": "Requesting three designs from Nexus Auto"
+    },
+    {
+      "ms": 4618,
+      "message": "C · deepseek-v4p1-flash-1214-ultrafast"
+    },
+    {
+      "ms": 4805,
+      "message": "A · deepseek-v4p1-flash-1214-ultrafast"
+    },
+    {
+      "ms": 4991,
+      "message": "B · deepseek-v4p1-flash-1214-ultrafast"
+    },
+    {
+      "ms": 9259,
+      "message": "A · 8/8 checks · 15 actions"
+    },
+    {
+      "ms": 9357,
+      "message": "C · 8/8 checks · 18 actions"
+    },
+    {
+      "ms": 9915,
+      "message": "B · 8/8 checks · 19 actions"
+    },
+    {
+      "ms": 9915,
+      "message": "Combining traits using the observed action counts and checks"
+    },
+    {
+      "ms": 14699,
+      "message": "evolved · 8/8 checks · 15 actions"
+    },
+    {
+      "ms": 14699,
+      "message": "Verified winner · evolved"
+    }
+  ],
+  "winner": "evolved",
+  "finished": "2026-12-20T23:08:51.667Z"
+}

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Mono • Demo checkout</title>
+    <link rel="stylesheet" href="./shop.css" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header>
+      <b>Mono</b><span>Headphones　 /　 Checkout</span
+      ><button id="reset" title="Start over" aria-label="Reset checkout">↻</button>
+    </header>
+    <main>
+      <aside>
+        <img src="./headphones.webp" alt="Black studio headphones" /><strong
+          >Studio Headphones</strong
+        ><small>Closed-back · Wired</small><b>$149</b>
+      </aside>
+      <section>
+        <div id="track"></div>
+        <form novalidate>
+          <div id="contact">
+            <h2>Contact</h2>
+            <label
+              >Email<input type="email" name="email" placeholder="alex@example.com" required
+            /></label>
+          </div>
+          <div id="shipping">
+            <h2>Shipping address <button type="button" id="saved">Use saved</button></h2>
+            <div id="names"></div>
+            <label>Address<input name="street" placeholder="123 Market St" required /></label>
+            <div class="row">
+              <label>City<input name="city" placeholder="San Francisco" required /></label
+              ><label
+                >ZIP<input
+                  name="zip"
+                  inputmode="numeric"
+                  placeholder="94103"
+                  pattern="[0-9]{5}"
+                  required
+              /></label>
+            </div>
+          </div>
+          <div id="summary">
+            <h2>Order summary</h2>
+            <p>Subtotal <span>$149.00</span></p>
+            <p>Shipping <span>Free</span></p>
+            <p id="discount">Discount <span>−$14.90</span></p>
+            <p class="total">Total <span class="price"></span></p>
+            <h2>Ship to <button type="button" id="edit">Edit</button></h2>
+            <div class="slab" id="address"></div>
+          </div>
+          <div id="payment">
+            <div class="slab method">▤　Demo card ···· 4242</div>
+            <button type="button" id="reveal">Add promo code</button>
+            <div id="coupon" class="row">
+              <input aria-label="Promo code" name="promo" placeholder="Promo code" /><button
+                type="button"
+                id="apply"
+              >
+                Apply
+              </button>
+            </div>
+            <div id="notice" role="status"></div>
+          </div>
+          <div id="error" role="alert"></div>
+          <button id="submit"></button>
+          <button id="back" type="button">Back</button>
+        </form>
+        <div hidden id="done">
+          <div class="tick">✓</div>
+          <h2>Order confirmed</h2>
+          <p id="receipt"></p>
+          <p>Simulation only. No payment taken.</p>
+          <button id="again">Start over</button>
+        </div>
+      </section>
+    </main>
+  </body>
+  <script type="module" src="./shop.js"></script>
+</html>

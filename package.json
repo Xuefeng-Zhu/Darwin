@@ -1,0 +1,27 @@
+{
+  "name": "darwin-checkout-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "build": "vite build",
+    "test": "node --test test/*.test.mjs",
+    "lab": "npm run build && npm start",
+    "verify": "node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "lucide-react": "^1.94.0",
+    "playwright": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.4"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}

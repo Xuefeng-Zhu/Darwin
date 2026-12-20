@@ -1,0 +1,6 @@
+{
+  "task": "Implement Darwin's pure checkout experiment scorer as a JS ES module. Output only code. No imports. No side effects or I/O. Export exactly two functions:\nsummarize(checks) takes an array of 8 objects {id,pass,actions}, where pass is boolean and actions a nonnegative integer counting deliberate clicks and fills. Return {passed,total,eligible,actions}. For actions sum only the 3 purchase paths with ids guest,returning,coupon (require each once). eligible only if all 8 unique checks passed, actions valid, purchase paths each positive. The full list is guest,returning,coupon,badCoupon,badZip,duplicate,mobile,edit. Never reward missing results.\nchooseWinner(results) takes object mapping string id to array of checks. Return the string id of the eligible run with fewest combined purchase actions; tie prefer baseline then evolved then alphabetical. null if none.\nUse short readable idiomatic JS. No markdown.",
+  "model": "deepseek-v4p1-flash-1214-ultrafast",
+  "usage": 4590,
+  "ms": 4666
+}

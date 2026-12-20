@@ -1,0 +1,95 @@
+import React, { useEffect, useState } from 'react'
+import { Play, Pause, RotateCcw } from 'lucide-react'
+
+export default function Replay({ exp, scenarios, labels }) {
+  const [path, setPath] = useState('coupon')
+  const [step, setStep] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  const tracks = ['baseline', exp.winner].map((id) => ({
+    id,
+    trail: exp.rows[id].checks.find((c) => c.id === path).trail,
+  }))
+  const end = Math.max(...tracks.map((t) => t.trail.length))
+  const done = step === end
+  const url = (id, frame) => '/evidence/' + exp.id + '/' + id + '-' + path + '-' + frame + '.jpg'
+  useEffect(() => {
+    if (!playing || done) return
+    const timer = setTimeout(() => setStep((t) => Math.min(t + 1, end)), 930)
+    return () => clearTimeout(timer)
+  }, [step, playing, end, done])
+  return (
+    <div className="note replay">
+      <div className="tabs">
+        {['guest', 'returning', 'coupon'].map((k) => (
+          <button
+            className={k === path ? 'chosen' : ''}
+            key={k}
+            onClick={() => {
+              setPath(k)
+              setStep(0)
+              setPlaying(false)
+            }}
+          >
+            {scenarios[k]}
+          </button>
+        ))}
+      </div>
+      <div className="duo">
+        {tracks.map(({ id, trail }) => {
+          const frame = Math.min(step, trail.length)
+          return (
+            <div key={id}>
+              <div className="rlabel">
+                {labels[id]}
+                <b>
+                  {frame} / {trail.length} actions
+                </b>
+              </div>
+              <img
+                alt={labels[id] + ' after ' + frame + ' actions'}
+                className="rframe"
+                src={url(id, frame)}
+              />
+              {frame < trail.length && <img alt="" hidden src={url(id, frame + 1)} />}
+              <div className={'rstep ' + (step >= trail.length ? 'green' : '')}>
+                {step >= trail.length ? 'Order confirmed' : !step ? 'Start' : trail[frame - 1]}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      <div className="player">
+        <button
+          className="action"
+          onClick={() => {
+            if (done) {
+              setStep(0)
+              setPlaying(true)
+            } else setPlaying(!playing)
+          }}
+        >
+          {done ? <RotateCcw size={15} /> : playing ? <Pause size={15} /> : <Play size={15} />}
+          {done ? 'Replay' : playing ? 'Pause' : 'Play'}
+        </button>
+        <input
+          aria-label="Action"
+          type="range"
+          value={step}
+          min={0}
+          max={end}
+          onChange={(e) => {
+            setStep(Number(e.target.value))
+            setPlaying(false)
+          }}
+        />
+        <code>
+          {step} / {end}
+        </code>
+      </div>
+      <small>
+        Recorded browser frames aligned by action count. Playback speed does not measure shopper
+        time.
+      </small>
+    </div>
+  )
+}
