@@ -1,0 +1,921 @@
+{
+  "id": "d957535e-cc34-4a07-af44-49826139b2f5",
+  "project": {
+    "id": "mono",
+    "title": "Checkout evolution",
+    "version": 2,
+    "subtitle": "Cut checkout steps. Keep every discount, address and order correct.",
+    "labels": {
+      "A": "Minimal",
+      "B": "Guided",
+      "C": "Express"
+    },
+    "scenarios": {
+      "guest": "Guest checkout",
+      "returning": "Returning customer",
+      "coupon": "Apply MONO10",
+      "badCoupon": "Reject invalid promo",
+      "badZip": "Block invalid ZIP",
+      "duplicate": "Prevent duplicate order",
+      "mobile": "Mobile checkout · 360 px",
+      "edit": "Change saved address"
+    },
+    "paths": [
+      "guest",
+      "returning",
+      "coupon"
+    ],
+    "defaultPath": "coupon",
+    "base": {
+      "layout": "guided",
+      "address": "button",
+      "name": "split",
+      "promo": "hidden",
+      "review": true,
+      "tone": "ink"
+    },
+    "presets": {
+      "A": {
+        "layout": "single",
+        "address": "prefill",
+        "name": "full",
+        "promo": "none",
+        "review": false,
+        "tone": "ink"
+      },
+      "B": {
+        "layout": "guided",
+        "address": "button",
+        "name": "full",
+        "promo": "visible",
+        "review": true,
+        "tone": "navy"
+      },
+      "C": {
+        "layout": "single",
+        "address": "card",
+        "name": "split",
+        "promo": "hidden",
+        "review": false,
+        "tone": "blue"
+      }
+    },
+    "goals": {
+      "balanced": "Minimize total clicks and field fills across guest, returning and coupon purchases.",
+      "guest": "Minimize guest checkout actions first, then total actions.",
+      "returning": "Minimize returning customer actions first, then total actions."
+    },
+    "file": "public/mono/checkout.json",
+    "page": "/mono/index.html",
+    "details": "Every design uses the same $149 cart, demo card, address book and order logic. MONO10 takes 10% off.",
+    "footer": "Mono demo store · Simulated orders only · No payments. Try MONO10 for 10% off."
+  },
+  "mode": "nexus",
+  "goal": "balanced",
+  "started": "2026-12-21T00:30:04.887Z",
+  "phase": 4,
+  "status": "done",
+  "rows": {
+    "baseline": {
+      "design": {
+        "layout": "guided",
+        "address": "button",
+        "name": "split",
+        "promo": "hidden",
+        "review": true,
+        "tone": "ink"
+      },
+      "reason": "Current Mono checkout, loaded from checkout.json.",
+      "checks": [
+        {
+          "id": "guest",
+          "pass": true,
+          "actions": 9,
+          "trail": [
+            "Fill email",
+            "Continue",
+            "Fill first",
+            "Fill last",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Continue",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "returning",
+          "pass": true,
+          "actions": 4,
+          "trail": [
+            "Continue",
+            "Use saved",
+            "Continue",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "coupon",
+          "pass": true,
+          "actions": 12,
+          "trail": [
+            "Fill email",
+            "Continue",
+            "Fill first",
+            "Fill last",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Continue",
+            "Add promo code",
+            "Fill promo",
+            "Apply",
+            "Place order — $134.10"
+          ],
+          "orders": 1,
+          "cents": 13410,
+          "expectedCents": 13410
+        },
+        {
+          "id": "badCoupon",
+          "pass": true,
+          "actions": 12,
+          "trail": [
+            "Fill email",
+            "Continue",
+            "Fill first",
+            "Fill last",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Continue",
+            "Add promo code",
+            "Fill promo",
+            "Apply",
+            "Place order — $149.00"
+          ],
+          "orders": 0
+        },
+        {
+          "id": "badZip",
+          "pass": true,
+          "actions": 8,
+          "trail": [
+            "Fill email",
+            "Continue",
+            "Fill first",
+            "Fill last",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Continue"
+          ],
+          "orders": 0
+        },
+        {
+          "id": "duplicate",
+          "pass": true,
+          "actions": 9,
+          "trail": [
+            "Fill email",
+            "Continue",
+            "Fill first",
+            "Fill last",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Continue",
+            "Submit twice"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "mobile",
+          "pass": true,
+          "actions": 9,
+          "trail": [
+            "Fill email",
+            "Continue",
+            "Fill first",
+            "Fill last",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Continue",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "edit",
+          "pass": true,
+          "actions": 5,
+          "trail": [
+            "Continue",
+            "Use saved",
+            "Fill street",
+            "Continue",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        }
+      ],
+      "stats": {
+        "passed": 8,
+        "total": 8,
+        "eligible": true,
+        "actions": 25
+      },
+      "costs": {
+        "guest": 9,
+        "returning": 4,
+        "coupon": 12
+      }
+    },
+    "C": {
+      "design": {
+        "layout": "single",
+        "address": "card",
+        "name": "split",
+        "promo": "hidden",
+        "review": false,
+        "tone": "blue"
+      },
+      "reason": "Single layout with card express address and no review minimizes steps, while blue gives clear visual contrast.",
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tokens": 633,
+      "ms": 1329,
+      "checks": [
+        {
+          "id": "guest",
+          "pass": true,
+          "actions": 7,
+          "trail": [
+            "Fill email",
+            "Fill first",
+            "Fill last",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "returning",
+          "pass": true,
+          "actions": 1,
+          "trail": [
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "coupon",
+          "pass": true,
+          "actions": 10,
+          "trail": [
+            "Fill email",
+            "Fill first",
+            "Fill last",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Add promo code",
+            "Fill promo",
+            "Apply",
+            "Place order — $134.10"
+          ],
+          "orders": 1,
+          "cents": 13410,
+          "expectedCents": 13410
+        },
+        {
+          "id": "badCoupon",
+          "pass": true,
+          "actions": 10,
+          "trail": [
+            "Fill email",
+            "Fill first",
+            "Fill last",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Add promo code",
+            "Fill promo",
+            "Apply",
+            "Place order — $149.00"
+          ],
+          "orders": 0
+        },
+        {
+          "id": "badZip",
+          "pass": true,
+          "actions": 7,
+          "trail": [
+            "Fill email",
+            "Fill first",
+            "Fill last",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Place order — $149.00"
+          ],
+          "orders": 0
+        },
+        {
+          "id": "duplicate",
+          "pass": true,
+          "actions": 7,
+          "trail": [
+            "Fill email",
+            "Fill first",
+            "Fill last",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Submit twice"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "mobile",
+          "pass": true,
+          "actions": 7,
+          "trail": [
+            "Fill email",
+            "Fill first",
+            "Fill last",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "edit",
+          "pass": true,
+          "actions": 4,
+          "trail": [
+            "Edit",
+            "Fill street",
+            "Save address",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        }
+      ],
+      "stats": {
+        "passed": 8,
+        "total": 8,
+        "eligible": true,
+        "actions": 18
+      },
+      "costs": {
+        "guest": 7,
+        "returning": 1,
+        "coupon": 10
+      }
+    },
+    "A": {
+      "design": {
+        "layout": "single",
+        "address": "card",
+        "name": "full",
+        "promo": "none",
+        "review": false,
+        "tone": "ink"
+      },
+      "reason": "Single layout without review and full name minimize steps and fills, card speeds returning buyers, and omitted promo removes coupon actions.",
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tokens": 974,
+      "ms": 1681,
+      "checks": [
+        {
+          "id": "guest",
+          "pass": true,
+          "actions": 6,
+          "trail": [
+            "Fill email",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "returning",
+          "pass": true,
+          "actions": 1,
+          "trail": [
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "coupon",
+          "pass": false,
+          "actions": 6,
+          "trail": [
+            "Fill email",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Place order — $149.00"
+          ],
+          "issue": "Promo field missing. MONO10 requires $134.10. The simulated order recorded $149.00.\n\n14900 !== 13410\n",
+          "orders": 1,
+          "cents": 14900,
+          "expectedCents": 13410
+        },
+        {
+          "id": "badCoupon",
+          "pass": false,
+          "actions": 5,
+          "trail": [
+            "Fill email",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip"
+          ],
+          "issue": "No promo input available to test an invalid code.",
+          "orders": 0
+        },
+        {
+          "id": "badZip",
+          "pass": true,
+          "actions": 6,
+          "trail": [
+            "Fill email",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Place order — $149.00"
+          ],
+          "orders": 0
+        },
+        {
+          "id": "duplicate",
+          "pass": true,
+          "actions": 6,
+          "trail": [
+            "Fill email",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Submit twice"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "mobile",
+          "pass": true,
+          "actions": 6,
+          "trail": [
+            "Fill email",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "edit",
+          "pass": true,
+          "actions": 4,
+          "trail": [
+            "Edit",
+            "Fill street",
+            "Save address",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        }
+      ],
+      "rejected": {
+        "check": "coupon",
+        "issue": "Promo field missing. MONO10 requires $134.10. The simulated order recorded $149.00.\n\n14900 !== 13410\n"
+      },
+      "stats": {
+        "passed": 6,
+        "total": 8,
+        "eligible": false,
+        "actions": 13
+      },
+      "costs": {
+        "guest": 6,
+        "returning": 1,
+        "coupon": 6
+      }
+    },
+    "B": {
+      "design": {
+        "layout": "guided",
+        "address": "card",
+        "name": "full",
+        "promo": "visible",
+        "review": true,
+        "tone": "ink"
+      },
+      "reason": "Guided checkout with an exposed coupon minimizes guest data entry by using a full name and card address for returning buyers.",
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tokens": 984,
+      "ms": 2029,
+      "checks": [
+        {
+          "id": "guest",
+          "pass": true,
+          "actions": 8,
+          "trail": [
+            "Fill email",
+            "Continue",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Continue",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "returning",
+          "pass": true,
+          "actions": 1,
+          "trail": [
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "coupon",
+          "pass": true,
+          "actions": 10,
+          "trail": [
+            "Fill email",
+            "Continue",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Continue",
+            "Fill promo",
+            "Apply",
+            "Place order — $134.10"
+          ],
+          "orders": 1,
+          "cents": 13410,
+          "expectedCents": 13410
+        },
+        {
+          "id": "badCoupon",
+          "pass": true,
+          "actions": 10,
+          "trail": [
+            "Fill email",
+            "Continue",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Continue",
+            "Fill promo",
+            "Apply",
+            "Place order — $149.00"
+          ],
+          "orders": 0
+        },
+        {
+          "id": "badZip",
+          "pass": true,
+          "actions": 7,
+          "trail": [
+            "Fill email",
+            "Continue",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Continue"
+          ],
+          "orders": 0
+        },
+        {
+          "id": "duplicate",
+          "pass": true,
+          "actions": 8,
+          "trail": [
+            "Fill email",
+            "Continue",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Continue",
+            "Submit twice"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "mobile",
+          "pass": true,
+          "actions": 8,
+          "trail": [
+            "Fill email",
+            "Continue",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Continue",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "edit",
+          "pass": true,
+          "actions": 4,
+          "trail": [
+            "Edit",
+            "Fill street",
+            "Save address",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        }
+      ],
+      "stats": {
+        "passed": 8,
+        "total": 8,
+        "eligible": true,
+        "actions": 19
+      },
+      "costs": {
+        "guest": 8,
+        "returning": 1,
+        "coupon": 10
+      }
+    },
+    "evolved": {
+      "design": {
+        "layout": "single",
+        "address": "card",
+        "name": "full",
+        "promo": "visible",
+        "review": false,
+        "tone": "blue"
+      },
+      "reason": "Combines C's single layout, review=false, and blue tone with B's full name and visible promo, while card address is shared, minimizing actions and keeping promo accessible.",
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tokens": 3046,
+      "ms": 4277,
+      "checks": [
+        {
+          "id": "guest",
+          "pass": true,
+          "actions": 6,
+          "trail": [
+            "Fill email",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "returning",
+          "pass": true,
+          "actions": 1,
+          "trail": [
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "coupon",
+          "pass": true,
+          "actions": 8,
+          "trail": [
+            "Fill email",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Fill promo",
+            "Apply",
+            "Place order — $134.10"
+          ],
+          "orders": 1,
+          "cents": 13410,
+          "expectedCents": 13410
+        },
+        {
+          "id": "badCoupon",
+          "pass": true,
+          "actions": 8,
+          "trail": [
+            "Fill email",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Fill promo",
+            "Apply",
+            "Place order — $149.00"
+          ],
+          "orders": 0
+        },
+        {
+          "id": "badZip",
+          "pass": true,
+          "actions": 6,
+          "trail": [
+            "Fill email",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Place order — $149.00"
+          ],
+          "orders": 0
+        },
+        {
+          "id": "duplicate",
+          "pass": true,
+          "actions": 6,
+          "trail": [
+            "Fill email",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Submit twice"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "mobile",
+          "pass": true,
+          "actions": 6,
+          "trail": [
+            "Fill email",
+            "Fill full",
+            "Fill street",
+            "Fill city",
+            "Fill zip",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        },
+        {
+          "id": "edit",
+          "pass": true,
+          "actions": 4,
+          "trail": [
+            "Edit",
+            "Fill street",
+            "Save address",
+            "Place order — $149.00"
+          ],
+          "orders": 1,
+          "cents": 14900
+        }
+      ],
+      "stats": {
+        "passed": 8,
+        "total": 8,
+        "eligible": true,
+        "actions": 15
+      },
+      "costs": {
+        "guest": 6,
+        "returning": 1,
+        "coupon": 8
+      }
+    }
+  },
+  "events": [
+    {
+      "ms": 4,
+      "message": "Starting isolated browser contexts"
+    },
+    {
+      "ms": 11738,
+      "message": "baseline · 8/8 checks · 25 actions"
+    },
+    {
+      "ms": 11738,
+      "message": "Requesting three designs from Nexus Auto"
+    },
+    {
+      "ms": 13089,
+      "message": "C · deepseek-v4p1-flash-1214-ultrafast"
+    },
+    {
+      "ms": 13421,
+      "message": "A · deepseek-v4p1-flash-1214-ultrafast"
+    },
+    {
+      "ms": 13788,
+      "message": "B · deepseek-v4p1-flash-1214-ultrafast"
+    },
+    {
+      "ms": 18867,
+      "message": "A eliminated · Apply MONO10 · Promo field missing. MONO10 requires $134.10. The simulated order recorded $149.00.\n\n14900 !== 13410\n"
+    },
+    {
+      "ms": 28604,
+      "message": "A · 6/8 checks · 13 actions"
+    },
+    {
+      "ms": 31425,
+      "message": "C · 8/8 checks · 18 actions"
+    },
+    {
+      "ms": 33472,
+      "message": "B · 8/8 checks · 19 actions"
+    },
+    {
+      "ms": 33473,
+      "message": "Recombining eligible designs · B + C"
+    },
+    {
+      "ms": 37753,
+      "message": "Verifying new design in fresh browser sessions"
+    },
+    {
+      "ms": 51359,
+      "message": "evolved · 8/8 checks · 15 actions"
+    },
+    {
+      "ms": 51360,
+      "message": "Verified winner · evolved"
+    }
+  ],
+  "parents": [
+    "B",
+    "C"
+  ],
+  "inheritance": {
+    "layout": [
+      "C"
+    ],
+    "address": [
+      "B",
+      "C"
+    ],
+    "name": [
+      "B"
+    ],
+    "promo": [
+      "B"
+    ],
+    "review": [
+      "C"
+    ],
+    "tone": [
+      "C"
+    ]
+  },
+  "winner": "evolved",
+  "replay": true,
+  "finished": "2026-12-21T00:30:56.612Z"
+}

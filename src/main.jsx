@@ -19,6 +19,8 @@ import {
 } from 'lucide-react'
 import '@fontsource-variable/geist'
 import './style.css'
+import './evolution.css'
+import { Evolution, Failure } from './Evolution.jsx'
 
 const ids = ['baseline', 'A', 'B', 'C', 'evolved']
 const Context = React.createContext(null)
@@ -417,6 +419,8 @@ function App() {
     [mode, setMode] = useState('offline'),
     [goal, setGoal] = useState('balanced'),
     [sending, send] = useState(false)
+  const [fresh, setFresh] = useState(new URLSearchParams(location.search).has('new'))
+  const [importing, setImporting] = useState(false)
   const [address, setAddress] = useState(''),
     [reading, setReading] = useState(false),
     [targets, setTargets] = useState([]),
@@ -471,6 +475,8 @@ function App() {
     send(true)
     show()
     setArchived()
+    setImporting(false)
+    setFresh(false)
     setError('')
     try {
       const res = await fetch('/api/run?' + new URLSearchParams({ ...config, mode }), {
@@ -486,9 +492,19 @@ function App() {
     }
   }
   if (!data) return <div className="loading">{error || 'Opening Darwin…'}</div>
-  const exp = archived || data.current,
+  const exp = archived || ((!fresh || busy) && data.current?.project ? data.current : null),
     rows = exp?.rows || {}
-  const project = exp?.project || data.mono
+  const project =
+    exp?.project ||
+    (exp
+      ? {
+          ...data.mono,
+          version: 1,
+          title: 'Mono checkout',
+          labels: { ...data.mono.labels, A: 'One page' },
+        }
+      : data.mono)
+  const evolution = project.version === 2
   const web = !!project.sourceUrl,
     setup = modal?.mono ? data.mono : project
   const labels = { baseline: 'Baseline', ...project.labels, evolved: 'Evolved' }
@@ -501,12 +517,22 @@ function App() {
   const options = mode === 'nexus' && (!data.nexus || !data.remaining)
   return (
     <Context.Provider value={project}>
-      <div className={web ? 'web' : ''}>
+      <div className={web ? 'web' : 'checkout'}>
         <header className="top">
           <div className="frame bar">
             <img src="/darwin.svg" alt="" />
             <strong>Darwin</strong>
-            <span className="title">Website lab</span>
+            <span className="title">Experiment lab</span>
+            {!web && (
+              <button
+                className="smallbtn addSite"
+                disabled={busy}
+                onClick={() => setImporting(!importing)}
+              >
+                <Globe size={16} />
+                {importing ? 'Close URL' : 'Website URL'}
+              </button>
+            )}
             <button className="connection" onClick={() => show({ type: 'settings' })}>
               <i className={data.nexus ? 'on' : ''} />
               {data.nexus ? 'Nexus Auto' : 'Offline'}
@@ -518,39 +544,41 @@ function App() {
           </div>
         </header>
         <main className="frame">
-          <form className="importer" onSubmit={analyze}>
-            <Globe size={21} />
-            <input
-              type="url"
-              required
-              aria-label="Website URL"
-              placeholder="Enter a public website URL"
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-            />
-            <button className="action" disabled={busy || reading || sending}>
-              {reading ? (
-                <>
-                  <LoaderCircle className="spin" size={16} /> Reading page…
-                </>
-              ) : (
-                <>
-                  Analyze URL <ArrowRight size={16} />
-                </>
-              )}
-            </button>
-            <button
-              type="button"
-              className="example"
-              disabled={busy || reading}
-              onClick={() => {
-                setGoal('balanced')
-                show({ type: 'settings', mono: true })
-              }}
-            >
-              Checkout example
-            </button>
-          </form>
+          {(web || importing) && (
+            <form className="importer" onSubmit={analyze}>
+              <Globe size={21} />
+              <input
+                type="url"
+                required
+                aria-label="Website URL"
+                placeholder="Enter a public website URL"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+              />
+              <button className="action" disabled={busy || reading || sending}>
+                {reading ? (
+                  <>
+                    <LoaderCircle className="spin" size={16} /> Reading page…
+                  </>
+                ) : (
+                  <>
+                    Analyze URL <ArrowRight size={16} />
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                className="example"
+                disabled={busy || reading}
+                onClick={() => {
+                  setGoal('balanced')
+                  show({ type: 'settings', mono: true })
+                }}
+              >
+                Checkout lab
+              </button>
+            </form>
+          )}
           <div className="hero">
             <div>
               <h1>{project.title}</h1>
@@ -606,18 +634,28 @@ function App() {
             </div>
           )}
           {(error || exp?.error) && <p role="alert">{error || exp.error}</p>}
-          <div className="candidates">
-            {['A', 'B', 'C'].map((k) => (
-              <Candidate
-                key={k}
-                exp={exp}
-                id={k}
-                row={rows[k]}
-                spec={lookup(k)}
-                open={() => inspect(k)}
-              />
-            ))}
-          </div>
+          {evolution ? (
+            <Evolution
+              exp={exp}
+              project={project}
+              show={show}
+              inspect={inspect}
+              preview={(id, spec) => <Preview id={id} spec={spec} />}
+            />
+          ) : (
+            <div className="candidates">
+              {['A', 'B', 'C'].map((k) => (
+                <Candidate
+                  key={k}
+                  exp={exp}
+                  id={k}
+                  row={rows[k]}
+                  spec={lookup(k)}
+                  open={() => inspect(k)}
+                />
+              ))}
+            </div>
+          )}
           {exp?.winner && (
             <Summary
               exp={exp}
@@ -628,7 +666,19 @@ function App() {
           {exp?.status === 'running' && (
             <div className="logline">
               <LoaderCircle size={17} className="spin" />
-              {exp.events.at(-1)?.message || 'Preparing experiment'}
+              {evolution && exp.phase === 0 && rows.baseline?.testing
+                ? 'Baseline · ' +
+                  project.scenarios[rows.baseline.testing] +
+                  (rows.baseline.progress?.id === rows.baseline.testing
+                    ? ' · ' + rows.baseline.progress.action
+                    : '')
+                : evolution && exp.phase === 4 && rows.evolved?.testing
+                  ? 'Retesting · ' +
+                    project.scenarios[rows.evolved.testing] +
+                    (rows.evolved.progress?.id === rows.evolved.testing
+                      ? ' · ' + rows.evolved.progress.action
+                      : '')
+                  : exp.events.at(-1)?.message || 'Preparing experiment'}
               <span>
                 {Object.values(rows).reduce((n, row) => n + (row.checks?.length || 0), 0)} /{' '}
                 {Object.keys(project.scenarios).length * 5} checks
@@ -719,6 +769,15 @@ function App() {
                 <b>{modal.site ? new URL(modal.site.url).hostname : setup.title}</b>. Choose how
                 Darwin creates and combines three designs.
               </p>
+              {!modal.site && setup.id === 'mono' && (
+                <div className="stress">
+                  <b>Stress test · Minimal checkout</b>
+                  <p>
+                    One design drops the promo field. Each variant must still apply MONO10 and pass
+                    all eight checks to qualify. Orders are simulated.
+                  </p>
+                </div>
+              )}
               <label>
                 Generation
                 <select value={mode} onChange={(e) => setMode(e.target.value)}>
@@ -790,8 +849,9 @@ function App() {
                   className="history"
                   key={h.id}
                   onClick={async () => {
+                    setFresh(false)
                     setArchived(
-                      h.id === data.current.id
+                      h.id === data.current?.id
                         ? null
                         : await (await fetch('/api/history/' + h.id)).json(),
                     )
@@ -817,7 +877,11 @@ function App() {
           </Modal>
         )}
         {modal?.type === 'replay' && (
-          <Modal title="Side-by-side replay" close={close} wide>
+          <Modal
+            title={evolution ? 'Checkout replay · simulated orders' : 'Side-by-side replay'}
+            close={close}
+            wide
+          >
             <Replay exp={exp} project={project} scenarios={project.scenarios} labels={labels} />
           </Modal>
         )}
@@ -827,23 +891,34 @@ function App() {
           </Modal>
         )}
         {modal?.type === 'proof' && (
-          <Modal title={desc(id) + ' · ' + project.scenarios[check.id]} close={close}>
-            <div className="note">
-              <b className={check.pass ? 'green' : 'red'}>{check.pass ? 'Passed' : 'Failed'}</b> ·{' '}
-              {web ? (
-                check.destination || project.title
-              ) : (
-                <>
-                  {check.orders} order(s) {check.cents ? '· ' + money(check.cents) : ''}
-                </>
-              )}
-              <p>{check.issue || check.trail.join(' → ')}</p>
-              <img
-                className="proof"
-                alt="Screenshot from the automated browser test"
-                src={'/evidence/' + exp.id + '/' + id + '-' + check.id + '.jpg'}
-              />
-            </div>
+          <Modal
+            title={desc(id) + ' · ' + project.scenarios[check.id]}
+            close={close}
+            wide={evolution && !check.pass}
+          >
+            {evolution && !check.pass ? (
+              <Failure exp={exp} id={id} check={check} />
+            ) : (
+              <>
+                <div className="note">
+                  <b className={check.pass ? 'green' : 'red'}>{check.pass ? 'Passed' : 'Failed'}</b>{' '}
+                  ·{' '}
+                  {web ? (
+                    check.destination || project.title
+                  ) : (
+                    <>
+                      {check.orders} order(s) {check.cents ? '· ' + money(check.cents) : ''}
+                    </>
+                  )}
+                  <p>{check.issue || check.trail.join(' → ')}</p>
+                  <img
+                    className="proof"
+                    alt="Screenshot from the automated browser test"
+                    src={'/evidence/' + exp.id + '/' + id + '-' + check.id + '.jpg'}
+                  />
+                </div>
+              </>
+            )}
           </Modal>
         )}
       </div>

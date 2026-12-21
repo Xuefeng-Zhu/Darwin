@@ -9,7 +9,7 @@ export const scenarios = {
   mobile: 'Mobile checkout · 360 px',
   edit: 'Change saved address',
 }
-export async function exercise(browser, origin, design, id, proof, frames) {
+export async function exercise(browser, origin, design, id, proof, frames, progress) {
   const mobile = id === 'mobile',
     known = ['returning', 'edit'].includes(id)
   const page = await browser.newPage({
@@ -25,6 +25,7 @@ export async function exercise(browser, origin, design, id, proof, frames) {
         quality: 82,
         fullPage: true,
       })
+    if (frames) progress?.({ id, step: trail.length, action: trail.at(-1) || 'Start' })
   }
   const el = (s) => page.locator(s)
   async function click(s) {
@@ -85,6 +86,11 @@ export async function exercise(browser, origin, design, id, proof, frames) {
       }
       if (['coupon', 'badCoupon'].includes(id) && !applied && (await el('#payment').isVisible())) {
         if (await el('#reveal').isVisible()) await click('#reveal')
+        if (!(await el('[name=promo]').isVisible())) {
+          // Continue only in this simulated store to inspect the actual order ledger.
+          if (id === 'coupon') await click('#submit')
+          break
+        }
         await field('promo', id === 'coupon' ? 'MONO10' : 'NOPE')
         await click('#apply')
         applied = true
@@ -109,10 +115,21 @@ export async function exercise(browser, origin, design, id, proof, frames) {
     orders = await readOrders()
     if (id === 'badZip' || id === 'badCoupon') {
       if (id === 'badZip') assert.match(await el('#error').innerText(), /ZIP/)
-      if (id === 'badCoupon') assert(applied, 'Coupon not tested')
+      if (id === 'badCoupon') assert(applied, 'No promo input available to test an invalid code.')
       assert.equal(orders.length, 0)
     } else {
       assert.equal(orders.length, 1, 'Expected exactly one order')
+      if (id === 'coupon') {
+        assert.equal(
+          orders[0].cents,
+          13410,
+          (applied ? 'Incorrect discount.' : 'Promo field missing.') +
+            ' MONO10 requires $134.10. The simulated order recorded $' +
+            (orders[0].cents / 100).toFixed(2) +
+            '.',
+        )
+        assert(applied, 'Promo code was not applied')
+      }
       assert.deepEqual(orders[0], {
         email: 'alex@example.com',
         street,
@@ -145,5 +162,6 @@ export async function exercise(browser, origin, design, id, proof, frames) {
     issue,
     orders: orders.length,
     cents: orders[0]?.cents,
+    expectedCents: id === 'coupon' ? 13410 : undefined,
   }
 }

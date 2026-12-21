@@ -227,8 +227,8 @@ export function webProject(site, paths) {
     goals: { balanced: 'Minimize total clicks and scrolls across the selected links.' },
     propose,
     evolve: (parents) => ({
-      layout: parents.A.stats.eligible ? 'bar' : 'dock',
-      tone: parents.B.design.tone,
+      layout: parents.A ? 'bar' : parents.C ? 'dock' : 'menu',
+      tone: (parents.B || Object.values(parents)[0]).design.tone,
       links: paths,
     }),
     exercise: exercise.bind(null, site),

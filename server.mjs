@@ -21,9 +21,9 @@ const host = '127.0.0.1:' + port
 const origin = 'http://' + host
 const dir = '.data/runs'
 mkdirSync(dir, { recursive: true })
-const sample = 'afc3519d-d621-4c0f-8e2f-78c74afcf71f'
-if (!existsSync(dir + '/' + sample) && existsSync('example/report.json'))
-  cpSync('example', dir + '/' + sample, { recursive: true })
+const sample = 'd957535e-cc34-4a07-af44-49826139b2f5'
+if (!existsSync(dir + '/' + sample) && existsSync('showcase/report.json'))
+  cpSync('showcase', dir + '/' + sample, { recursive: true })
 const history = []
 for (const id of readdirSync(dir)) {
   if (/^[\da-f-]{36}$/.test(id) && existsSync(dir + '/' + id + '/report.json')) {
@@ -34,7 +34,7 @@ for (const id of readdirSync(dir)) {
   }
 }
 history.sort((a, b) => b.started.localeCompare(a.started))
-let current = history[0]
+let current = history.find((r) => r.project?.version === 2)
 const limit = 3
 const left = () => Math.max(0, limit - history.filter((r) => r.mode === 'nexus').length)
 const types = {
@@ -125,7 +125,7 @@ http
           remaining: left(),
           current,
           history: history.map(({ id, started, mode, status, winner, goal, project }) => ({
-            title: project?.title || mono.title,
+            title: project?.title || 'Mono checkout',
             projectId: project?.id || mono.id,
             id,
             started,

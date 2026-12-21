@@ -1,10 +1,12 @@
 import { exercise, scenarios } from './check.mjs'
-import { base, presets, goals, propose, evolve } from './variants.mjs'
+import { base, presets, goals, propose, evolve, inheritance } from './variants.mjs'
 export const mono = {
   id: 'mono',
-  title: 'Mono checkout',
-  subtitle: 'Reduce checkout steps without breaking the order.',
-  labels: { A: 'One page', B: 'Guided', C: 'Express' },
+  title: 'Checkout evolution',
+  inheritance,
+  version: 2,
+  subtitle: 'Cut checkout steps. Keep every discount, address and order correct.',
+  labels: { A: 'Minimal', B: 'Guided', C: 'Express' },
   scenarios,
   paths: ['guest', 'returning', 'coupon'],
   defaultPath: 'coupon',

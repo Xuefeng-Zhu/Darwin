@@ -83,8 +83,8 @@ q('back').onclick = () => {
   draw()
 }
 q('reset').onclick = q('again').onclick = () => location.reload()
-q('coupon').hidden = spec.promo === 'hidden'
-q('reveal').hidden = !q('coupon').hidden
+q('coupon').hidden = spec.promo !== 'visible'
+q('reveal').hidden = spec.promo !== 'hidden'
 q('reveal').onclick = () => {
   q('coupon').hidden = false
   q('reveal').hidden = true

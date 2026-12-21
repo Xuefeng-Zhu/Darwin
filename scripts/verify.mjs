@@ -6,9 +6,9 @@ import assert from 'node:assert/strict'
 import { exercise, scenarios } from '../engine/projects/mono/check.mjs'
 import { mono } from '../engine/projects/mono/index.mjs'
 const summarize = (c) => score(c, mono)
-import { summarize as score } from '../engine/score.mjs'
+import { chooseWinner, summarize as score } from '../engine/score.mjs'
 
-const sample = JSON.parse(readFileSync('example/report.json'))
+const sample = JSON.parse(readFileSync('showcase/report.json'))
 const types = {
   'index.html': 'text/html',
   'shop.js': 'text/javascript',
@@ -32,16 +32,35 @@ try {
   const installed =
     existsSync('/Applications/Google Chrome.app') || existsSync('/usr/bin/google-chrome')
   browser = await chromium.launch({ channel: installed ? 'chrome' : undefined, headless: true })
+  const outcomes = {}
   for (const [id, row] of Object.entries(sample.rows)) {
     const checks = []
     for (const key of Object.keys(scenarios)) {
       const check = await exercise(browser, origin, row.design, key)
-      assert.ok(check.pass, id + ' / ' + key + ' ' + check.issue)
+      const expected = row.checks.find((c) => c.id === key)
+      for (const metric of ['pass', 'actions', 'trail', 'orders', 'cents'])
+        assert.deepEqual(check[metric], expected[metric], id + ' / ' + key + ' / ' + metric)
+      if (!check.pass) assert.equal(check.issue.split('\n')[0], expected.issue.split('\n')[0])
       checks.push(check)
     }
     assert.deepEqual(summarize(checks), row.stats)
-    console.log(id, '8/8', row.stats.actions, 'actions')
+    outcomes[id] = checks
+    console.log(
+      id,
+      row.stats.passed + '/8',
+      row.stats.actions,
+      'actions',
+      row.stats.eligible ? 'eligible' : 'eliminated',
+    )
   }
+  assert.equal(chooseWinner(outcomes, mono), sample.winner)
+  assert.deepEqual(
+    outcomes.A.filter((c) => !c.pass).map((c) => c.id),
+    ['coupon', 'badCoupon'],
+  )
+  assert.equal(outcomes.A.find((c) => c.id === 'coupon').cents, 14900)
+  assert.equal(outcomes[sample.winner].find((c) => c.id === 'coupon').cents, 13410)
+  console.log('Verified order amounts, all 40 checks and winner', sample.winner)
   // Falsification control. Only the served in-memory JS changes, never the project files.
   misprice = true
   const broken = await exercise(browser, origin, sample.rows.evolved.design, 'coupon')

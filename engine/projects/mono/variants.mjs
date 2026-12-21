@@ -6,7 +6,7 @@ export const presets = {
     layout: 'single',
     address: 'prefill',
     name: 'full',
-    promo: 'hidden',
+    promo: 'none',
     review: false,
     tone: 'ink',
   },
@@ -31,7 +31,7 @@ const schema = {
   layout: ['single', 'guided'],
   address: ['button', 'prefill', 'card'],
   name: ['full', 'split'],
-  promo: ['visible', 'hidden'],
+  promo: ['visible', 'hidden', 'none'],
   review: [true, false],
   tone: ['ink', 'blue', 'navy'],
 }
@@ -44,52 +44,71 @@ export function validate(obj) {
   if (out.layout === 'guided' && !out.review) throw Error('Guided checkout requires review')
   return out
 }
-const styles = {
-  A: 'One page. Require single layout, prefill address (editable even when known), review false, ink. Minimize guest data entry.',
-  B: 'Guided. Require guided layout, review true, navy. Choose a coupon-friendly flow. Keep steps simple.',
-  C: 'Express. Require card address, single layout, blue, hidden promo and split name. Prioritize a returning buyer and their saved address.',
+// Initial families constrain the search. Minimal is an intentional stress test:
+// remove the promotion widget and see whether a shorter path still meets the contract.
+const constraints = {
+  A: { layout: 'single', review: false, name: 'full', promo: 'none' },
+  B: { layout: 'guided', review: true, promo: 'visible' },
+  C: { layout: 'single', review: false, address: 'card', name: 'split', promo: 'hidden' },
 }
 export const goals = {
   balanced: 'Minimize total clicks and field fills across guest, returning and coupon purchases.',
   guest: 'Minimize guest checkout actions first, then total actions.',
   returning: 'Minimize returning customer actions first, then total actions.',
 }
+export function inheritance(parents, design) {
+  const valid = Object.entries(parents).filter(([, p]) => p.stats.eligible)
+  return Object.fromEntries(
+    Object.keys(schema).map((k) => [
+      k,
+      valid.filter(([, p]) => p.design[k] === design[k]).map(([id]) => id),
+    ]),
+  )
+}
 export async function propose(id, goal, parents) {
-  const rule =
-    id === 'evolved'
-      ? 'Evolve the parents from these observed results: ' +
-        JSON.stringify(parents) +
-        '. Inherit the most efficient traits, combine at least two parent designs, and optimize the three paths. Prefer a distinct combination.'
-      : styles[id]
-  const prompt = `You are designing a real checkout in a constrained component system. ${goals[goal]}
-Baseline: ${JSON.stringify(base)}. Design space: ${JSON.stringify(schema)}. A guided layout always has review=true and three steps. Single layout adds a second step if review=true. Card address lets returning buyers order immediately with the option to edit. Prefill shows their saved details in form fields, button needs a click. Guest buyers enter all fields. Split name costs two fills; full costs one. The coupon scenario is a guest purchase. Hidden promo needs a click to reveal. Color is visual only.
-${rule}
-Respond ONLY with one JSON object of 7 fields: layout,address,name,promo,review (boolean),tone,reason (one short sentence in English). Choose a single allowed value for each field. Do not use markdown.`
+  const child = id === 'evolved'
+  const domain = Object.fromEntries(
+    Object.entries(schema).map(([k, options]) => [
+      k,
+      child
+        ? [...new Set(Object.values(parents).map((p) => p.design[k]))]
+        : Object.hasOwn(constraints[id], k)
+          ? [constraints[id][k]]
+          : options,
+    ]),
+  )
+  const brief = child
+    ? 'Recombine traits from the eligible parents below. Use their measured action counts to select a faster design. Keep the promo field accessible. In the reason, name the parents and the specific traits inherited. ' +
+      JSON.stringify(parents)
+    : 'Explore checkout family ' +
+      id +
+      '. ' +
+      {
+        A: 'Minimal stress test. The coupon control is deliberately omitted. Optimize actions subject to this constraint.',
+        B: 'Guided with an exposed coupon. Optimize data entry for guest checkouts.',
+        C: 'Express prioritizes the saved address. Choose a visually clear color.',
+      }[id]
+  const prompt = `Design a checkout using only the allowed values for this trial. ${goals[goal]}
+Baseline: ${JSON.stringify(base)}. Allowed values: ${JSON.stringify(domain)}. A guided layout requires review=true and three steps. Single layout adds a second step if review=true. Card address lets returning buyers order immediately with the option to edit. Prefill shows their saved details in form fields, button needs one click. Guests enter all fields. Split name costs two fills, full costs one. Coupon scenario is a guest purchase. Visible promo takes a fill and click. Hidden promo requires one extra click. None removes the field. Tone only affects color.
+${brief}
+Return ONLY a JSON object with layout,address,name,promo,review (boolean),tone,reason (a short English sentence). Each trait must be a single allowed value. No markdown.`
   const { content, ...metadata } = await ask(prompt)
   const obj = JSON.parse(content.slice(content.indexOf('{'), content.lastIndexOf('}') + 1))
   const design = validate(obj)
-  if (id !== 'evolved') {
-    const pinned = {
-      A: ['layout', 'address', 'review', 'tone'],
-      B: ['layout', 'review', 'tone'],
-      C: ['address', 'layout', 'tone', 'promo', 'name'],
-    }[id]
-    for (const key of pinned)
-      if (design[key] !== presets[id][key]) throw Error('Nexus changed a fixed control: ' + key)
-  }
+  for (const [k, options] of Object.entries(domain))
+    if (!options.includes(design[k])) throw Error('Invalid trait for this round: ' + k)
   return { design, reason: String(obj.reason || '').slice(0, 240), ...metadata }
 }
 export function evolve(parents) {
-  const best = (path) =>
-    Object.values(parents)
-      .filter((p) => p.stats.eligible)
-      .sort((a, b) => a.costs[path] - b.costs[path])[0]?.design
-  const guest = best('guest') || presets.A,
-    repeat = best('returning') || presets.C
-  return {
-    ...guest,
-    address: repeat.address === 'button' ? 'card' : repeat.address,
-    promo: 'visible',
-    tone: 'blue',
-  }
+  const valid = Object.values(parents).filter((p) => p.stats.eligible)
+  if (!valid.length) throw Error('No eligible checkout designs')
+  const fastest = (key) => [...valid].sort((a, b) => a.costs[key] - b.costs[key])[0].design
+  const best = (k, preferred) =>
+    valid.find((p) => p.design[k] === preferred)?.design[k] ?? fastest('guest')[k]
+  return validate({
+    ...fastest('guest'),
+    address: fastest('returning').address,
+    name: best('name', 'full'),
+    promo: best('promo', 'visible'),
+  })
 }

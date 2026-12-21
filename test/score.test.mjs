@@ -59,3 +59,63 @@ test('recorded run has complete evidence and compatible score totals', () => {
   }
   assert.equal(select(groups, example.goal), example.winner)
 })
+
+test('faster checkout with missing promo support cannot contribute or win', () => {
+  const outcomes = Object.fromEntries(['A', 'B', 'C'].map((id, i) => [id, checks(i + 1)]))
+  outcomes.A.find((c) => c.id === 'coupon').pass = false
+  const parents = Object.fromEntries(
+    Object.entries(outcomes).map(([id, list]) => [
+      id,
+      {
+        design: mono.presets[id],
+        stats: summarize(list),
+        costs: Object.fromEntries(
+          mono.paths.map((key) => [key, list.find((c) => c.id === key).actions]),
+        ),
+      },
+    ]),
+  )
+  const child = mono.evolve(parents)
+  assert.equal(child.promo, 'visible')
+  assert.equal(child.name, 'full')
+  const inherited = mono.inheritance(parents, child)
+  assert.ok(Object.values(inherited).every((sources) => sources.length && !sources.includes('A')))
+  assert.deepEqual(inherited.promo, ['B'])
+  assert.equal(chooseWinner(outcomes), 'B')
+  assert.throws(() => mono.evolve({ A: parents.A }))
+  // Re-run the comparison with different failures to prove the gate isn't tied to a letter.
+  outcomes.A.find((c) => c.id === 'coupon').pass = true
+  outcomes.B.find((c) => c.id === 'mobile').pass = false
+  assert.equal(chooseWinner(outcomes), 'A')
+})
+
+test('the checkout showcase is reproducible from eligible parents and recorded frames', () => {
+  const exp = JSON.parse(readFileSync('showcase/report.json'))
+  const results = {}
+  const parents = {}
+  for (const [id, row] of Object.entries(exp.rows)) {
+    results[id] = row.checks
+    assert.deepEqual(validate(row.design), row.design)
+    assert.deepEqual(summarize(row.checks), row.stats)
+    if (['A', 'B', 'C'].includes(id) && row.stats.eligible) parents[id] = row
+    for (const c of row.checks) {
+      const stem = 'showcase/' + id + '-' + c.id
+      assert(existsSync(stem + '.jpg'))
+      if (mono.paths.includes(c.id)) {
+        assert.equal(c.actions, c.trail.length)
+        for (let n = 0; n <= c.actions; n++) assert(existsSync(stem + '-' + n + '.jpg'))
+      }
+    }
+  }
+  assert.deepEqual(Object.keys(parents).sort(), exp.parents)
+  assert.deepEqual(
+    mono.inheritance(
+      Object.fromEntries(exp.parents.map((id) => [id, parents[id]])),
+      exp.rows.evolved.design,
+    ),
+    exp.inheritance,
+  )
+  assert.deepEqual(Object.values(exp.inheritance).flat().includes('A'), false)
+  assert.equal(select(results, exp.goal), exp.winner)
+  assert.equal(exp.winner, 'evolved')
+})

@@ -5,7 +5,9 @@ export default function Replay({ exp, scenarios, labels, project }) {
   const [path, setPath] = useState(project.defaultPath)
   const [step, setStep] = useState(0)
   const [playing, setPlaying] = useState(false)
-  const tracks = ['baseline', exp.winner].map((id) => ({
+  const eliminated = project.version === 2 && ['A', 'B', 'C'].find((id) => exp.rows[id]?.rejected)
+  const tracks = ['baseline', ...(eliminated ? [eliminated] : []), exp.winner].map((id) => ({
+    check: exp.rows[id].checks.find((c) => c.id === path),
     id,
     trail: exp.rows[id].checks.find((c) => c.id === path).trail,
   }))
@@ -14,9 +16,12 @@ export default function Replay({ exp, scenarios, labels, project }) {
   const url = (id, frame) => '/evidence/' + exp.id + '/' + id + '-' + path + '-' + frame + '.jpg'
   useEffect(() => {
     if (!playing || done) return
-    const timer = setTimeout(() => setStep((t) => Math.min(t + 1, end)), 930)
+    const timer = setTimeout(
+      () => setStep((t) => Math.min(t + 1, end)),
+      project.version === 2 ? 740 : 930,
+    )
     return () => clearTimeout(timer)
-  }, [step, playing, end, done])
+  }, [step, playing, end, done, project.version])
   return (
     <div className="note replay">
       <div className="tabs">
@@ -34,13 +39,14 @@ export default function Replay({ exp, scenarios, labels, project }) {
           </button>
         ))}
       </div>
-      <div className="duo">
-        {tracks.map(({ id, trail }) => {
+      <div className={eliminated ? 'duo trio' : 'duo'}>
+        {tracks.map(({ id, trail, check }) => {
           const frame = Math.min(step, trail.length)
           return (
             <div key={id}>
               <div className="rlabel">
                 {labels[id]}
+                {id === eliminated ? ' · Eliminated' : ''}
                 <b>
                   {frame} / {trail.length} actions
                 </b>
@@ -51,11 +57,14 @@ export default function Replay({ exp, scenarios, labels, project }) {
                 src={url(id, frame)}
               />
               {frame < trail.length && <img alt="" hidden src={url(id, frame + 1)} />}
-              <div className={'rstep ' + (step >= trail.length ? 'green' : '')}>
+              <div
+                className={'rstep ' + (step >= trail.length ? (check.pass ? 'green' : 'red') : '')}
+              >
                 {step >= trail.length
                   ? project.sourceUrl
                     ? 'Link verified'
-                    : 'Order confirmed'
+                    : (check.cents ? '$' + (check.cents / 100).toFixed(2) + ' · ' : '') +
+                      (check.pass ? 'Order verified' : 'Failed check')
                   : !step
                     ? 'Start'
                     : trail[frame - 1]}

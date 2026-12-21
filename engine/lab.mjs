@@ -49,10 +49,18 @@ export async function run(exp, origin) {
           key,
           folder + '/' + id + '-' + key + '.jpg',
           paths.includes(key) ? folder + '/' + id + '-' + key : null,
+          (progress) => {
+            row.progress = progress
+          },
         )
         row.checks.push(result)
+        if (!result.pass && !row.rejected) {
+          row.rejected = { check: key, issue: result.issue }
+          record(id + ' eliminated · ' + scenarios[key] + ' · ' + (result.issue || 'Failed check'))
+        }
       }
       delete row.testing
+      delete row.progress
       if (project.snippet && id !== 'baseline') row.snippet = project.snippet(row.design)
       row.stats = summarize(row.checks, project)
       row.costs = Object.fromEntries(
@@ -92,7 +100,13 @@ export async function run(exp, origin) {
       ids.map(async (id) => {
         exp.rows[id] = live
           ? await propose(id, exp.goal)
-          : { design: presets[id], reason: 'Local reference design.' }
+          : {
+              design: presets[id],
+              reason:
+                project.id === 'mono' && id === 'A'
+                  ? 'Stress test with the promo field removed.'
+                  : 'Local reference design.',
+            }
         record(id + ' · ' + (exp.rows[id].model || 'local'))
       }),
     )
@@ -100,9 +114,19 @@ export async function run(exp, origin) {
     exp.phase = 2
     const checked = await Promise.allSettled(ids.map(test))
     for (const res of checked) if (res.status === 'rejected') throw res.reason
-    const parents = Object.fromEntries(ids.map((id) => [id, exp.rows[id]]))
+    const parents = Object.fromEntries(
+      ids.filter((id) => exp.rows[id].stats.eligible).map((id) => [id, exp.rows[id]]),
+    )
+    exp.parents = Object.keys(parents)
+    if (!exp.parents.length) {
+      exp.winner = 'baseline'
+      exp.phase = 4
+      exp.status = 'done'
+      record('No eligible parents. Retained the verified baseline.')
+      return
+    }
     exp.phase = 3
-    record('Combining traits using the observed action counts and checks')
+    record('Recombining eligible designs · ' + exp.parents.join(' + '))
     const facts = Object.fromEntries(
       Object.entries(parents).map(([id, { design, stats, costs, checks }]) => [
         id,
@@ -117,7 +141,13 @@ export async function run(exp, origin) {
             ? 'Combine direct access with the full menu link set.'
             : 'Combine the fastest guest form with saved details and an open promo field.',
         }
+    if (project.inheritance) {
+      const traits = project.inheritance(parents, exp.rows.evolved.design)
+      if (Object.values(traits).some((ids) => !ids.length)) throw Error('Unverified parent trait')
+      exp.inheritance = traits
+    }
     exp.phase = 4
+    record('Verifying new design in fresh browser sessions')
     await test('evolved')
     exp.winner = select(
       Object.fromEntries(Object.entries(exp.rows).map(([id, r]) => [id, r.checks])),
