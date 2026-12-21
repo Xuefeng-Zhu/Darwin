@@ -1,10 +1,21 @@
-# Darwin · Shopify Hydrogen shopping lab
+# Darwin · Which UI changes should we ship?
 
-Darwin measures how many clicks and form fills it takes to buy the intended snowboard. It drops designs that fail a browser check and tests a new combination of the surviving designs. In the [recorded experiment](hydrogen-example/report.json), the three orders took **14 actions instead of 28**. A faster design bought the wrong size.
+Darwin helps product engineers compare interface changes in a browser. Give it a task, define what a correct result looks like, and test competing designs. Darwin rejects broken flows, combines changes from passing designs, then retests the new version before recommending an export.
 
-![Darwin eliminates the quickest checkout and verifies a combination of the two survivors](docs/experiment.jpg)
+![Two browser experiments. The Hydrogen checkout took 28 actions before and 14 after. Three Python.org links took 14 actions before and 3 after on the walkthrough snapshot.](docs/two-tasks.png)
 
-**Review in one minute** · [Wrong-size receipt](docs/wrong-size.jpg) · [Model choices and measurements](hydrogen-example/report.json) · [Winning configuration diff](docs/hydrogen-flow.patch) · [Scoring code](engine/score.mjs)
+## Two tasks, one evaluation engine
+
+| Task | What must stay true | Measured result | Review the change |
+| --- | --- | --- | --- |
+| [Buy the right snowboard](#watch-the-hydrogen-experiment) | Correct variant, quantity, amount and one test order | 28 → 14 clicks and field fills across three orders, 8/8 checks | [Git configuration patch](docs/hydrogen-flow.patch) |
+| [Find three developer resources](#try-a-public-url) | Same destinations, original links retained, usable mobile layout | 14 → 3 scrolls and clicks across three paths, 5/5 checks | [HTML navigation fragment](docs/navigation/quick-links.html) |
+
+**Why test both?** The five-action checkout bought the wrong size. The correct one took six. On Python.org, every candidate passed, yet the fastest initial design needed two actions per link. Combining a visible bar with all three links brought that down to one. The same selection rule handles both outcomes.
+
+The [runner](engine/lab.mjs) tests a baseline and three candidates, passes eligible designs into a combination step, then checks the result in fresh browser sessions. The [scorer](engine/score.mjs) requires a complete passing suite and ranks eligible designs by total actions on the chosen paths. An unchanged baseline wins a tie. Each [project](engine/projects/) defines its own allowed changes, checks, actions and export format. Supporting a different task requires those definitions. Neither experiment deploys changes or measures conversion.
+
+**Review the evidence** · [Wrong order](docs/wrong-size.jpg) · [Three checkout receipts](docs/checkout-replay.jpg) · [Correct order](docs/test-order.jpg) · [Navigation before and after](docs/navigation/compare.jpg) · [Navigation replay](docs/navigation/receipt.jpg)
 
 ## Local start
 
@@ -16,6 +27,39 @@ npm run lab
 ```
 
 Open [the lab](http://127.0.0.1:4387/). The local server binds only to 127.0.0.1. No key is needed to explore the recorded run, retry the local presets, or verify the measurements. Use a different port with `PORT=4388 npm run lab`. Keep demo data fictional. No real payment service is involved.
+
+## Quick walkthrough
+
+1. Open the local lab and inspect **A → Details**. Use **Replay → Play** to compare the wrong order with the baseline and winner. This saved experiment used Nexus Auto with one documented local fallback.
+2. Click the action count next to **Evolved**, then **Try as guest**. Choose **158cm → Buy now** and use fictional test details such as Alex Chen, 123 Market St, 94103. Choose **Place test order**. Verify the $600 receipt. Close the preview and choose **Compare → Export patch**.
+3. Close Compare. Choose **Website URL** and analyze `https://www.python.org/`. Pick **Contributing**, **Developer's Guide** and **Issue Tracker**. Choose **Continue → Local presets → Start local run**. The page import needs internet access. The local run makes no inference requests.
+4. Compare the three path counts and export the HTML. A fresh capture may produce a different baseline. The [recorded walkthrough](docs/navigation/local.json) and [earlier Nexus run](docs/navigation/nexus.json) document two different snapshots.
+
+## Try a public URL
+
+Can someone new to Python find the contribution page, developer guide and issue tracker? In the [walkthrough capture](docs/navigation/targets.jpg), each path on the original snapshot took four or five interactions. All three candidates passed. A put two links in a top bar, B put all three in a menu, and C put one in a floating dock. The new design combined the bar and the full link set.
+
+| Walkthrough run | Contributing | Developer's Guide | Issue Tracker | Total | Checks |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Baseline | 4 | 5 | 5 | 14 | 5/5 |
+| A · Top bar | 1 | 1 | 5 | 7 | 5/5 |
+| B · Menu | 2 | 2 | 2 | 6 | 5/5 |
+| C · Bottom dock | 1 | 5 | 5 | 11 | 5/5 |
+| Evolved | 1 | 1 | 1 | 3 | 5/5 |
+
+[Walkthrough results](docs/navigation/results.jpg) · [Local preset report](docs/navigation/local.json) · [Nexus Auto report](docs/navigation/nexus.json) · [Exported HTML](docs/navigation/quick-links.html)
+
+**Why two baselines?** A previous Nexus Auto experiment measured 12 → 3 on an earlier snapshot. All three targets needed three scrolls and one click each. On the fresh local-preset run, two targets required one additional scroll each. In both cases, each new shortcut took one click. These are separate runs with different page captures and generation modes. The numbers do not isolate the effect of a model.
+
+### Run the navigation example
+
+1. Select **Website URL**. Enter a public, non-sensitive website address such as `https://www.python.org/` and choose **Analyze URL**. Choose one to three visible text links. For the developer onboarding example select Contributing, Developer’s Guide and Issue Tracker.
+2. Select local presets or Nexus Auto. The app tests the original page, a two-link bar, a collapsible menu and a single-link dock. The last design can combine a different layout with all selected destinations. Nexus receives target IDs, text lengths, vertical positions and design metrics. It chooses constrained traits, link order and coverage. The layout families and link budgets for the three initial designs are fixed.
+3. Select **Replay** to inspect the actual frames or **Compare** to export an HTML navigation fragment. Review the links and styles before using the fragment on your own site. Exports never modify the origin.
+
+The server downloads public HTML and a limited number of stylesheets and images without sending browser cookies. Local snapshots and reports are kept under the ignored `.data` folder. No forms, browser login, client-side app scripts or transactions are supported. The static layout can differ substantially from the interactive page. Some sites provide no usable content without scripts.
+
+Each path starts at the top of a separate 1280 × 800 viewport. A visible target gets a click. Otherwise the runner opens the shortcut menu when available or scrolls down by up to 640 pixels at a time. The check matches a local receipt to the captured URL without visiting the destination. Separate checks cover retained paths and mobile layout at 390 pixels. The score measures this scripted policy on the selected links only. It cannot establish conversion, human discovery time or the availability of external destinations. Winners are chosen by total actions, with ties favoring the baseline, then the evolved design.
 
 ## Watch the Hydrogen experiment
 
@@ -54,7 +98,7 @@ npm run lab
 
 After applying it, open [the test shop](http://127.0.0.1:4387/snow.html) to see the changed defaults. The recorded experiment remains fixed. To repeat all 40 checks from recorded settings on a fresh installation, run `npm run build` then `npm run verify:hydrogen`. No model key is required.
 
-## Reproduce the buildathon result
+## Reproduce the checkout result
 
 The recorded experiment used four calls to Fireworks Nexus Auto. The first three requests proposed settings in different design families. B used `deepseek-v4p1-flash-1214-ultrafast` and C used `glm-5p3-flash`. A fell back locally as described above. The final request used `deepseek-v4p1-flash-1214-ultrafast` for recombination. The report records the interruption, so its wall-clock duration includes debugging time. An earlier, separate development request produced a [first draft of the scoring logic](scripts/development.json).
 
@@ -86,24 +130,15 @@ The coupon runner completes the **simulated** order even when no promo widget is
 
 Nexus combined B’s single name field and visible promo input with C’s one-page layout and direct submission. Both parents used the saved-address card. The new design passed all eight checks. The 40% reduction covers three scripted purchase paths only. Conversion, elapsed checkout time and actual payments are outside this demo.
 
-## Try a public URL
-
-1. Select **Website URL**. Enter a public, non-sensitive website address such as `https://www.python.org/` and choose **Analyze URL**. Choose one to three visible text links. For the developer onboarding example select Contributing, Developer’s Guide and Issue Tracker.
-2. Select local presets or Nexus Auto. The app tests the original page, a two-link bar, a collapsible menu and a single-link dock. The last design can combine a different layout with all selected destinations. Nexus receives target IDs, text lengths, vertical positions and design metrics. It chooses constrained traits, link order and coverage. The layout families and link budgets for the three initial designs are fixed.
-3. Select **Replay** to inspect the actual frames or **Compare** to export an HTML navigation fragment. Review the links and styles before using the fragment on your own site. Exports never modify the origin.
-
-The server downloads public HTML and a limited number of stylesheets and images without sending browser cookies. Local snapshots and reports are kept under the ignored `.data` folder. No forms, browser login, client-side app scripts or transactions are supported. The static layout can differ substantially from the interactive page. Some sites provide no usable content without scripts.
-
-Each path starts at the top of a separate 1280 × 800 viewport. A visible target gets a click. Otherwise the runner opens the shortcut menu when available or scrolls down by up to 640 pixels at a time. The check matches a local receipt to the captured URL without visiting the destination. Separate checks cover retained paths and mobile layout at 390 pixels. The score measures this scripted policy on the selected links only. It cannot establish conversion, human discovery time or the availability of external destinations. Winners are chosen by total actions, with ties favoring the baseline, then the evolved design.
-
-## Reproduce the results
+## Verify the saved reports and the earlier Mono example
 
 ```sh
 npm test
+node docs/verify-evidence.mjs
 npm run verify
 ```
 
-The first command checks scoring, the design schema and evidence integrity. The second re-runs the saved designs against the included Mono shop with fresh browser contexts and no model calls. A final negative control changes the simulated order amount in memory while leaving the discounted receipt visible. The faulty checkout must be rejected.
+The first command checks scoring, the design schema and evidence integrity. The second checks the two navigation records and the checkout record against the shared scorer without network calls. The third re-runs the saved designs against the included Mono shop with fresh browser contexts and no model calls. A final negative control changes the simulated order amount in memory while leaving the discounted receipt visible. The faulty checkout must be rejected.
 
 If the app is already running, `node scripts/run.mjs offline` starts a new local experiment. New runs record their own frames during execution.
 
@@ -112,7 +147,7 @@ If the app is already running, `node scripts/run.mjs offline` starts a new local
 Store a dedicated Fireworks Nexus key in a private, ignored `.env.local` file as `FIREWORKS_API_KEY=...` and restart. The key stays on the server. Select **Nexus Auto** in the experiment dialog to make four requests to the [Fireworks API](https://docs.fireworks.ai/nexus/apis-and-sdks). Inference consumes your allowance. The lab counts up to three Nexus experiments in local history, including both bundled experiments. This local counter is not a provider spending limit. No feedback is posted to the Signals API.
 
 * The three parallel prompts specify distinct constraints for A, B and C. The model selects configuration values from the shared design space. The fourth prompt receives only eligible designs, pass counts and measured costs. The validator rejects attributes outside that pool. If all candidates fail, Darwin retains the baseline. The new design may tie or lose. All four responses in the Mono run reported `deepseek-v4p1-flash-1214-ultrafast`. The server validates the fields and never executes model-generated JS during experiments.
-* The runner gates the designs with independent Playwright checks. It compares the actual mock order record against the expected price, shopper, shipping address, order count and displayed receipt. It also checks invalid codes, invalid ZIPs, repeated submission, mobile overflow and address changes. Each deliberate click or fill in the three purchase paths counts once. Form focus, typing length and scrolling are outside this metric.
+* The Mono checkout runner uses independent Playwright checks. It compares the actual mock order record against the expected price, shopper, shipping address, order count and displayed receipt. It also checks invalid codes, invalid ZIPs, repeated submission, mobile overflow and address changes. Each deliberate click or fill in the three purchase paths counts once. Form focus, typing length and scrolling are outside this metric.
 * The default objective minimizes the sum across those three paths. Alternative goals prioritize guest or returning-customer actions, then total actions. Exact ties favor baseline, evolved, then alphabetical order.
 * The Mono shop is a constrained demo in `public/mono`. Arbitrary repository imports, real payment processing, backend concurrency guarantees, conversion measurement and deployment are out of scope. The duplicate-submit check covers two immediate client-side submissions in one page. Mobile testing uses a 360 px viewport.
 

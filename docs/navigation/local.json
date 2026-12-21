@@ -1,0 +1,488 @@
+{
+  "id": "09696c12-54d9-442e-8e44-a43ff99c5e9b",
+  "project": {
+    "id": "df5ea868-b618-48ea-94de-0f4e2aa8aaf1",
+    "title": "www.python.org",
+    "sourceUrl": "https://www.python.org/",
+    "subtitle": "Reduce scrolls and clicks to reach 3 selected links.",
+    "labels": {
+      "A": "Top bar",
+      "B": "Menu",
+      "C": "Bottom dock"
+    },
+    "scenarios": {
+      "L118": "Contributing",
+      "L119": "Developer's Guide",
+      "L120": "Issue Tracker",
+      "integrity": "Original links retained",
+      "mobile": "Mobile layout · 390 px"
+    },
+    "paths": [
+      "L118",
+      "L119",
+      "L120"
+    ],
+    "defaultPath": "L118",
+    "base": {},
+    "presets": {
+      "A": {
+        "layout": "bar",
+        "tone": "ocean",
+        "links": [
+          "L118",
+          "L119"
+        ]
+      },
+      "B": {
+        "layout": "menu",
+        "tone": "ink",
+        "links": [
+          "L118",
+          "L119",
+          "L120"
+        ]
+      },
+      "C": {
+        "layout": "dock",
+        "tone": "teal",
+        "links": [
+          "L118"
+        ]
+      }
+    },
+    "goals": {
+      "balanced": "Minimize total clicks and scrolls across the selected links."
+    },
+    "page": "/site/df5ea868-b618-48ea-94de-0f4e2aa8aaf1",
+    "details": "Read-only snapshot of https://www.python.org/ · Scripts and submissions are disabled. Link checks stop at a local receipt.",
+    "footer": "Read-only snapshot · Each action is a click or a scroll of up to 640 px. No traffic is sent to the selected destinations."
+  },
+  "mode": "offline",
+  "goal": "balanced",
+  "started": "2026-12-21T01:21:34.119Z",
+  "phase": 4,
+  "status": "done",
+  "rows": {
+    "baseline": {
+      "design": {},
+      "reason": "Read-only copy of https://www.python.org/",
+      "checks": [
+        {
+          "id": "L118",
+          "trail": [
+            "Scroll down",
+            "Scroll down",
+            "Scroll down",
+            "Open Contributing"
+          ],
+          "pass": true,
+          "destination": "https://www.python.org/dev/",
+          "actions": 4
+        },
+        {
+          "id": "L119",
+          "trail": [
+            "Scroll down",
+            "Scroll down",
+            "Scroll down",
+            "Scroll down",
+            "Open Developer's Guide"
+          ],
+          "pass": true,
+          "destination": "https://devguide.python.org/",
+          "actions": 5
+        },
+        {
+          "id": "L120",
+          "trail": [
+            "Scroll down",
+            "Scroll down",
+            "Scroll down",
+            "Scroll down",
+            "Open Issue Tracker"
+          ],
+          "pass": true,
+          "destination": "https://github.com/python/cpython/issues",
+          "actions": 5
+        },
+        {
+          "id": "integrity",
+          "trail": [
+            "Verify captured link paths"
+          ],
+          "pass": true,
+          "actions": 1
+        },
+        {
+          "id": "mobile",
+          "trail": [
+            "Check layout at 390 px"
+          ],
+          "pass": true,
+          "actions": 1
+        }
+      ],
+      "stats": {
+        "passed": 5,
+        "total": 5,
+        "eligible": true,
+        "actions": 14
+      },
+      "costs": {
+        "L118": 4,
+        "L119": 5,
+        "L120": 5
+      }
+    },
+    "A": {
+      "design": {
+        "layout": "bar",
+        "tone": "ocean",
+        "links": [
+          "L118",
+          "L119"
+        ]
+      },
+      "reason": "Local reference design.",
+      "checks": [
+        {
+          "id": "L118",
+          "trail": [
+            "Open Contributing"
+          ],
+          "pass": true,
+          "destination": "https://www.python.org/dev/",
+          "actions": 1
+        },
+        {
+          "id": "L119",
+          "trail": [
+            "Open Developer's Guide"
+          ],
+          "pass": true,
+          "destination": "https://devguide.python.org/",
+          "actions": 1
+        },
+        {
+          "id": "L120",
+          "trail": [
+            "Scroll down",
+            "Scroll down",
+            "Scroll down",
+            "Scroll down",
+            "Open Issue Tracker"
+          ],
+          "pass": true,
+          "destination": "https://github.com/python/cpython/issues",
+          "actions": 5
+        },
+        {
+          "id": "integrity",
+          "trail": [
+            "Verify captured link paths"
+          ],
+          "pass": true,
+          "actions": 1
+        },
+        {
+          "id": "mobile",
+          "trail": [
+            "Check layout at 390 px"
+          ],
+          "pass": true,
+          "actions": 1
+        }
+      ],
+      "snippet": "<nav aria-label=\"Quick links\" style=\"all:initial;display:block;position:relative;box-sizing:border-box;z-index:100000;background:#155bbb;padding:14px;color:#fff;font:600 17px system-ui;text-align:center\"><div style=\"display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap\"><strong style=\"font:600 15px system-ui;color:white;margin:0 10px\">Quick links</strong><a href=\"https://www.python.org/dev/\" style=\"all:initial;cursor:pointer;font:600 16px/1.3 system-ui;color:#155bbb;padding:10px 18px;background:white;border-radius:7px;text-align:center;overflow-wrap:anywhere\">Contributing ↗</a>\n<a href=\"https://devguide.python.org/\" style=\"all:initial;cursor:pointer;font:600 16px/1.3 system-ui;color:#155bbb;padding:10px 18px;background:white;border-radius:7px;text-align:center;overflow-wrap:anywhere\">Developer's Guide ↗</a></div></nav>",
+      "stats": {
+        "passed": 5,
+        "total": 5,
+        "eligible": true,
+        "actions": 7
+      },
+      "costs": {
+        "L118": 1,
+        "L119": 1,
+        "L120": 5
+      }
+    },
+    "B": {
+      "design": {
+        "layout": "menu",
+        "tone": "ink",
+        "links": [
+          "L118",
+          "L119",
+          "L120"
+        ]
+      },
+      "reason": "Local reference design.",
+      "checks": [
+        {
+          "id": "L118",
+          "trail": [
+            "Open quick links",
+            "Open Contributing"
+          ],
+          "pass": true,
+          "destination": "https://www.python.org/dev/",
+          "actions": 2
+        },
+        {
+          "id": "L119",
+          "trail": [
+            "Open quick links",
+            "Open Developer's Guide"
+          ],
+          "pass": true,
+          "destination": "https://devguide.python.org/",
+          "actions": 2
+        },
+        {
+          "id": "L120",
+          "trail": [
+            "Open quick links",
+            "Open Issue Tracker"
+          ],
+          "pass": true,
+          "destination": "https://github.com/python/cpython/issues",
+          "actions": 2
+        },
+        {
+          "id": "integrity",
+          "trail": [
+            "Verify captured link paths"
+          ],
+          "pass": true,
+          "actions": 1
+        },
+        {
+          "id": "mobile",
+          "trail": [
+            "Check layout at 390 px"
+          ],
+          "pass": true,
+          "actions": 1
+        }
+      ],
+      "snippet": "<nav aria-label=\"Quick links\" style=\"all:initial;display:block;position:relative;box-sizing:border-box;z-index:100000;background:#16233e;padding:14px;color:#fff;font:600 17px system-ui;text-align:center\"><details><summary style=\"cursor:pointer;color:white;padding:6px\">Quick links</summary><div style=\"display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap\"><a href=\"https://www.python.org/dev/\" style=\"all:initial;cursor:pointer;font:600 16px/1.3 system-ui;color:#16233e;padding:10px 18px;background:white;border-radius:7px;text-align:center;overflow-wrap:anywhere\">Contributing ↗</a>\n<a href=\"https://devguide.python.org/\" style=\"all:initial;cursor:pointer;font:600 16px/1.3 system-ui;color:#16233e;padding:10px 18px;background:white;border-radius:7px;text-align:center;overflow-wrap:anywhere\">Developer's Guide ↗</a>\n<a href=\"https://github.com/python/cpython/issues\" style=\"all:initial;cursor:pointer;font:600 16px/1.3 system-ui;color:#16233e;padding:10px 18px;background:white;border-radius:7px;text-align:center;overflow-wrap:anywhere\">Issue Tracker ↗</a></div></details></nav>",
+      "stats": {
+        "passed": 5,
+        "total": 5,
+        "eligible": true,
+        "actions": 6
+      },
+      "costs": {
+        "L118": 2,
+        "L119": 2,
+        "L120": 2
+      }
+    },
+    "C": {
+      "design": {
+        "layout": "dock",
+        "tone": "teal",
+        "links": [
+          "L118"
+        ]
+      },
+      "reason": "Local reference design.",
+      "checks": [
+        {
+          "id": "L118",
+          "trail": [
+            "Open Contributing"
+          ],
+          "pass": true,
+          "destination": "https://www.python.org/dev/",
+          "actions": 1
+        },
+        {
+          "id": "L119",
+          "trail": [
+            "Scroll down",
+            "Scroll down",
+            "Scroll down",
+            "Scroll down",
+            "Open Developer's Guide"
+          ],
+          "pass": true,
+          "destination": "https://devguide.python.org/",
+          "actions": 5
+        },
+        {
+          "id": "L120",
+          "trail": [
+            "Scroll down",
+            "Scroll down",
+            "Scroll down",
+            "Scroll down",
+            "Open Issue Tracker"
+          ],
+          "pass": true,
+          "destination": "https://github.com/python/cpython/issues",
+          "actions": 5
+        },
+        {
+          "id": "integrity",
+          "trail": [
+            "Verify captured link paths"
+          ],
+          "pass": true,
+          "actions": 1
+        },
+        {
+          "id": "mobile",
+          "trail": [
+            "Check layout at 390 px"
+          ],
+          "pass": true,
+          "actions": 1
+        }
+      ],
+      "snippet": "<nav aria-label=\"Quick links\" style=\"all:initial;display:block;position:fixed;bottom:20px;left:5%;width:90%;border-radius:15px;box-shadow:0 4px 20px #0003;box-sizing:border-box;z-index:100000;background:#00695a;padding:14px;color:#fff;font:600 17px system-ui;text-align:center\"><div style=\"display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap\"><strong style=\"font:600 15px system-ui;color:white;margin:0 10px\">Quick links</strong><a href=\"https://www.python.org/dev/\" style=\"all:initial;cursor:pointer;font:600 16px/1.3 system-ui;color:#00695a;padding:10px 18px;background:white;border-radius:7px;text-align:center;overflow-wrap:anywhere\">Contributing ↗</a></div></nav>",
+      "stats": {
+        "passed": 5,
+        "total": 5,
+        "eligible": true,
+        "actions": 11
+      },
+      "costs": {
+        "L118": 1,
+        "L119": 5,
+        "L120": 5
+      }
+    },
+    "evolved": {
+      "design": {
+        "layout": "bar",
+        "tone": "ink",
+        "links": [
+          "L118",
+          "L119",
+          "L120"
+        ]
+      },
+      "reason": "Combine direct access with the full menu link set.",
+      "checks": [
+        {
+          "id": "L118",
+          "trail": [
+            "Open Contributing"
+          ],
+          "pass": true,
+          "destination": "https://www.python.org/dev/",
+          "actions": 1
+        },
+        {
+          "id": "L119",
+          "trail": [
+            "Open Developer's Guide"
+          ],
+          "pass": true,
+          "destination": "https://devguide.python.org/",
+          "actions": 1
+        },
+        {
+          "id": "L120",
+          "trail": [
+            "Open Issue Tracker"
+          ],
+          "pass": true,
+          "destination": "https://github.com/python/cpython/issues",
+          "actions": 1
+        },
+        {
+          "id": "integrity",
+          "trail": [
+            "Verify captured link paths"
+          ],
+          "pass": true,
+          "actions": 1
+        },
+        {
+          "id": "mobile",
+          "trail": [
+            "Check layout at 390 px"
+          ],
+          "pass": true,
+          "actions": 1
+        }
+      ],
+      "snippet": "<nav aria-label=\"Quick links\" style=\"all:initial;display:block;position:relative;box-sizing:border-box;z-index:100000;background:#16233e;padding:14px;color:#fff;font:600 17px system-ui;text-align:center\"><div style=\"display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap\"><strong style=\"font:600 15px system-ui;color:white;margin:0 10px\">Quick links</strong><a href=\"https://www.python.org/dev/\" style=\"all:initial;cursor:pointer;font:600 16px/1.3 system-ui;color:#16233e;padding:10px 18px;background:white;border-radius:7px;text-align:center;overflow-wrap:anywhere\">Contributing ↗</a>\n<a href=\"https://devguide.python.org/\" style=\"all:initial;cursor:pointer;font:600 16px/1.3 system-ui;color:#16233e;padding:10px 18px;background:white;border-radius:7px;text-align:center;overflow-wrap:anywhere\">Developer's Guide ↗</a>\n<a href=\"https://github.com/python/cpython/issues\" style=\"all:initial;cursor:pointer;font:600 16px/1.3 system-ui;color:#16233e;padding:10px 18px;background:white;border-radius:7px;text-align:center;overflow-wrap:anywhere\">Issue Tracker ↗</a></div></nav>",
+      "stats": {
+        "passed": 5,
+        "total": 5,
+        "eligible": true,
+        "actions": 3
+      },
+      "costs": {
+        "L118": 1,
+        "L119": 1,
+        "L120": 1
+      }
+    }
+  },
+  "events": [
+    {
+      "ms": 2,
+      "message": "Starting isolated browser contexts"
+    },
+    {
+      "ms": 8839,
+      "message": "baseline · 5/5 checks · 14 actions"
+    },
+    {
+      "ms": 8839,
+      "message": "Loading three reproducible local designs"
+    },
+    {
+      "ms": 8839,
+      "message": "A · local"
+    },
+    {
+      "ms": 8840,
+      "message": "B · local"
+    },
+    {
+      "ms": 8840,
+      "message": "C · local"
+    },
+    {
+      "ms": 21154,
+      "message": "A · 5/5 checks · 7 actions"
+    },
+    {
+      "ms": 25947,
+      "message": "C · 5/5 checks · 11 actions"
+    },
+    {
+      "ms": 26135,
+      "message": "B · 5/5 checks · 6 actions"
+    },
+    {
+      "ms": 26135,
+      "message": "Recombining eligible designs · A + B + C"
+    },
+    {
+      "ms": 26135,
+      "message": "Verifying new design in fresh browser sessions"
+    },
+    {
+      "ms": 28671,
+      "message": "evolved · 5/5 checks · 3 actions"
+    },
+    {
+      "ms": 28672,
+      "message": "Verified winner · evolved"
+    }
+  ],
+  "parents": [
+    "A",
+    "B",
+    "C"
+  ],
+  "winner": "evolved",
+  "replay": true,
+  "finished": "2026-12-21T01:22:02.905Z"
+}

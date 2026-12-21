@@ -1,0 +1,488 @@
+{
+  "id": "e9761578-c720-4313-96e5-ec386b44bfee",
+  "project": {
+    "id": "7abd7c1d-f91c-4124-bfbb-8727342e4ea1",
+    "title": "www.python.org",
+    "sourceUrl": "https://www.python.org/",
+    "subtitle": "Reduce scrolls and clicks to reach 3 selected links.",
+    "labels": {
+      "A": "Top bar",
+      "B": "Menu",
+      "C": "Bottom dock"
+    },
+    "scenarios": {
+      "L118": "Contributing",
+      "L119": "Developer's Guide",
+      "L120": "Issue Tracker",
+      "integrity": "Original links retained",
+      "mobile": "Mobile layout · 390 px"
+    },
+    "paths": [
+      "L118",
+      "L119",
+      "L120"
+    ],
+    "defaultPath": "L118",
+    "base": {},
+    "presets": {
+      "A": {
+        "layout": "bar",
+        "tone": "ocean",
+        "links": [
+          "L118",
+          "L119"
+        ]
+      },
+      "B": {
+        "layout": "menu",
+        "tone": "ink",
+        "links": [
+          "L118",
+          "L119",
+          "L120"
+        ]
+      },
+      "C": {
+        "layout": "dock",
+        "tone": "teal",
+        "links": [
+          "L118"
+        ]
+      }
+    },
+    "goals": {
+      "balanced": "Minimize total clicks and scrolls across the selected links."
+    },
+    "page": "/site/7abd7c1d-f91c-4124-bfbb-8727342e4ea1",
+    "details": "Read-only snapshot of https://www.python.org/ · Scripts and submissions are disabled. Link checks stop at a local receipt.",
+    "footer": "Read-only snapshot · Each action is a click or a scroll of up to 640 px. No traffic is sent to the selected destinations."
+  },
+  "mode": "nexus",
+  "goal": "balanced",
+  "started": "2026-12-20T23:30:17.870Z",
+  "phase": 4,
+  "status": "done",
+  "rows": {
+    "baseline": {
+      "design": {},
+      "reason": "Read-only copy of https://www.python.org/",
+      "checks": [
+        {
+          "id": "L118",
+          "trail": [
+            "Scroll down",
+            "Scroll down",
+            "Scroll down",
+            "Open Contributing"
+          ],
+          "pass": true,
+          "destination": "https://www.python.org/dev/",
+          "actions": 4
+        },
+        {
+          "id": "L119",
+          "trail": [
+            "Scroll down",
+            "Scroll down",
+            "Scroll down",
+            "Open Developer's Guide"
+          ],
+          "pass": true,
+          "destination": "https://devguide.python.org/",
+          "actions": 4
+        },
+        {
+          "id": "L120",
+          "trail": [
+            "Scroll down",
+            "Scroll down",
+            "Scroll down",
+            "Open Issue Tracker"
+          ],
+          "pass": true,
+          "destination": "https://github.com/python/cpython/issues",
+          "actions": 4
+        },
+        {
+          "id": "integrity",
+          "trail": [
+            "Verify captured link paths"
+          ],
+          "pass": true,
+          "actions": 1
+        },
+        {
+          "id": "mobile",
+          "trail": [
+            "Check layout at 390 px"
+          ],
+          "pass": true,
+          "actions": 1
+        }
+      ],
+      "stats": {
+        "passed": 5,
+        "total": 5,
+        "eligible": true,
+        "actions": 12
+      },
+      "costs": {
+        "L118": 4,
+        "L119": 4,
+        "L120": 4
+      }
+    },
+    "C": {
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tokens": 470,
+      "ms": 993,
+      "design": {
+        "layout": "dock",
+        "tone": "ink",
+        "links": [
+          "L118"
+        ]
+      },
+      "reason": "Dock minimizes navigation effort, and L118 is the highest-priority target.",
+      "checks": [
+        {
+          "id": "L118",
+          "trail": [
+            "Open Contributing"
+          ],
+          "pass": true,
+          "destination": "https://www.python.org/dev/",
+          "actions": 1
+        },
+        {
+          "id": "L119",
+          "trail": [
+            "Scroll down",
+            "Scroll down",
+            "Scroll down",
+            "Open Developer's Guide"
+          ],
+          "pass": true,
+          "destination": "https://devguide.python.org/",
+          "actions": 4
+        },
+        {
+          "id": "L120",
+          "trail": [
+            "Scroll down",
+            "Scroll down",
+            "Scroll down",
+            "Scroll down",
+            "Open Issue Tracker"
+          ],
+          "pass": true,
+          "destination": "https://github.com/python/cpython/issues",
+          "actions": 5
+        },
+        {
+          "id": "integrity",
+          "trail": [
+            "Verify captured link paths"
+          ],
+          "pass": true,
+          "actions": 1
+        },
+        {
+          "id": "mobile",
+          "trail": [
+            "Check layout at 390 px"
+          ],
+          "pass": true,
+          "actions": 1
+        }
+      ],
+      "snippet": "<nav aria-label=\"Quick links\" style=\"all:initial;display:block;position:fixed;bottom:20px;left:5%;width:90%;border-radius:15px;box-shadow:0 4px 20px #0003;box-sizing:border-box;z-index:100000;background:#16233e;padding:14px;color:#fff;font:600 17px system-ui;text-align:center\"><div style=\"display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap\"><strong style=\"font:600 15px system-ui;color:white;margin:0 10px\">Quick links</strong><a href=\"https://www.python.org/dev/\" style=\"all:initial;cursor:pointer;font:600 16px/1.3 system-ui;color:#16233e;padding:10px 18px;background:white;border-radius:7px;text-align:center;overflow-wrap:anywhere\">Contributing ↗</a></div></nav>",
+      "stats": {
+        "passed": 5,
+        "total": 5,
+        "eligible": true,
+        "actions": 10
+      },
+      "costs": {
+        "L118": 1,
+        "L119": 4,
+        "L120": 5
+      }
+    },
+    "B": {
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tokens": 1122,
+      "ms": 1872,
+      "design": {
+        "layout": "menu",
+        "tone": "ink",
+        "links": [
+          "L118",
+          "L119",
+          "L120"
+        ]
+      },
+      "reason": "All three targets require the same three scroll steps, so they are listed by nearest y-offset in the required menu layout.",
+      "checks": [
+        {
+          "id": "L118",
+          "trail": [
+            "Open quick links",
+            "Open Contributing"
+          ],
+          "pass": true,
+          "destination": "https://www.python.org/dev/",
+          "actions": 2
+        },
+        {
+          "id": "L119",
+          "trail": [
+            "Open quick links",
+            "Open Developer's Guide"
+          ],
+          "pass": true,
+          "destination": "https://devguide.python.org/",
+          "actions": 2
+        },
+        {
+          "id": "L120",
+          "trail": [
+            "Open quick links",
+            "Open Issue Tracker"
+          ],
+          "pass": true,
+          "destination": "https://github.com/python/cpython/issues",
+          "actions": 2
+        },
+        {
+          "id": "integrity",
+          "trail": [
+            "Verify captured link paths"
+          ],
+          "pass": true,
+          "actions": 1
+        },
+        {
+          "id": "mobile",
+          "trail": [
+            "Check layout at 390 px"
+          ],
+          "pass": true,
+          "actions": 1
+        }
+      ],
+      "snippet": "<nav aria-label=\"Quick links\" style=\"all:initial;display:block;position:relative;box-sizing:border-box;z-index:100000;background:#16233e;padding:14px;color:#fff;font:600 17px system-ui;text-align:center\"><details><summary style=\"cursor:pointer;color:white;padding:6px\">Quick links</summary><div style=\"display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap\"><a href=\"https://www.python.org/dev/\" style=\"all:initial;cursor:pointer;font:600 16px/1.3 system-ui;color:#16233e;padding:10px 18px;background:white;border-radius:7px;text-align:center;overflow-wrap:anywhere\">Contributing ↗</a>\n<a href=\"https://devguide.python.org/\" style=\"all:initial;cursor:pointer;font:600 16px/1.3 system-ui;color:#16233e;padding:10px 18px;background:white;border-radius:7px;text-align:center;overflow-wrap:anywhere\">Developer's Guide ↗</a>\n<a href=\"https://github.com/python/cpython/issues\" style=\"all:initial;cursor:pointer;font:600 16px/1.3 system-ui;color:#16233e;padding:10px 18px;background:white;border-radius:7px;text-align:center;overflow-wrap:anywhere\">Issue Tracker ↗</a></div></details></nav>",
+      "stats": {
+        "passed": 5,
+        "total": 5,
+        "eligible": true,
+        "actions": 6
+      },
+      "costs": {
+        "L118": 2,
+        "L119": 2,
+        "L120": 2
+      }
+    },
+    "A": {
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tokens": 3898,
+      "ms": 4325,
+      "design": {
+        "layout": "bar",
+        "tone": "ink",
+        "links": [
+          "L118",
+          "L119"
+        ]
+      },
+      "reason": "The bar exposes the two highest-priority targets at top, avoiding three scrolls and any menu-opening click.",
+      "checks": [
+        {
+          "id": "L118",
+          "trail": [
+            "Open Contributing"
+          ],
+          "pass": true,
+          "destination": "https://www.python.org/dev/",
+          "actions": 1
+        },
+        {
+          "id": "L119",
+          "trail": [
+            "Open Developer's Guide"
+          ],
+          "pass": true,
+          "destination": "https://devguide.python.org/",
+          "actions": 1
+        },
+        {
+          "id": "L120",
+          "trail": [
+            "Scroll down",
+            "Scroll down",
+            "Scroll down",
+            "Scroll down",
+            "Open Issue Tracker"
+          ],
+          "pass": true,
+          "destination": "https://github.com/python/cpython/issues",
+          "actions": 5
+        },
+        {
+          "id": "integrity",
+          "trail": [
+            "Verify captured link paths"
+          ],
+          "pass": true,
+          "actions": 1
+        },
+        {
+          "id": "mobile",
+          "trail": [
+            "Check layout at 390 px"
+          ],
+          "pass": true,
+          "actions": 1
+        }
+      ],
+      "snippet": "<nav aria-label=\"Quick links\" style=\"all:initial;display:block;position:relative;box-sizing:border-box;z-index:100000;background:#16233e;padding:14px;color:#fff;font:600 17px system-ui;text-align:center\"><div style=\"display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap\"><strong style=\"font:600 15px system-ui;color:white;margin:0 10px\">Quick links</strong><a href=\"https://www.python.org/dev/\" style=\"all:initial;cursor:pointer;font:600 16px/1.3 system-ui;color:#16233e;padding:10px 18px;background:white;border-radius:7px;text-align:center;overflow-wrap:anywhere\">Contributing ↗</a>\n<a href=\"https://devguide.python.org/\" style=\"all:initial;cursor:pointer;font:600 16px/1.3 system-ui;color:#16233e;padding:10px 18px;background:white;border-radius:7px;text-align:center;overflow-wrap:anywhere\">Developer's Guide ↗</a></div></nav>",
+      "stats": {
+        "passed": 5,
+        "total": 5,
+        "eligible": true,
+        "actions": 7
+      },
+      "costs": {
+        "L118": 1,
+        "L119": 1,
+        "L120": 5
+      }
+    },
+    "evolved": {
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tokens": 2002,
+      "ms": 2222,
+      "design": {
+        "layout": "bar",
+        "tone": "ink",
+        "links": [
+          "L118",
+          "L119",
+          "L120"
+        ]
+      },
+      "reason": "Combines the bar’s low-cost exposure from A with B’s complete three-link coverage to minimize total actions.",
+      "checks": [
+        {
+          "id": "L118",
+          "trail": [
+            "Open Contributing"
+          ],
+          "pass": true,
+          "destination": "https://www.python.org/dev/",
+          "actions": 1
+        },
+        {
+          "id": "L119",
+          "trail": [
+            "Open Developer's Guide"
+          ],
+          "pass": true,
+          "destination": "https://devguide.python.org/",
+          "actions": 1
+        },
+        {
+          "id": "L120",
+          "trail": [
+            "Open Issue Tracker"
+          ],
+          "pass": true,
+          "destination": "https://github.com/python/cpython/issues",
+          "actions": 1
+        },
+        {
+          "id": "integrity",
+          "trail": [
+            "Verify captured link paths"
+          ],
+          "pass": true,
+          "actions": 1
+        },
+        {
+          "id": "mobile",
+          "trail": [
+            "Check layout at 390 px"
+          ],
+          "pass": true,
+          "actions": 1
+        }
+      ],
+      "snippet": "<nav aria-label=\"Quick links\" style=\"all:initial;display:block;position:relative;box-sizing:border-box;z-index:100000;background:#16233e;padding:14px;color:#fff;font:600 17px system-ui;text-align:center\"><div style=\"display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap\"><strong style=\"font:600 15px system-ui;color:white;margin:0 10px\">Quick links</strong><a href=\"https://www.python.org/dev/\" style=\"all:initial;cursor:pointer;font:600 16px/1.3 system-ui;color:#16233e;padding:10px 18px;background:white;border-radius:7px;text-align:center;overflow-wrap:anywhere\">Contributing ↗</a>\n<a href=\"https://devguide.python.org/\" style=\"all:initial;cursor:pointer;font:600 16px/1.3 system-ui;color:#16233e;padding:10px 18px;background:white;border-radius:7px;text-align:center;overflow-wrap:anywhere\">Developer's Guide ↗</a>\n<a href=\"https://github.com/python/cpython/issues\" style=\"all:initial;cursor:pointer;font:600 16px/1.3 system-ui;color:#16233e;padding:10px 18px;background:white;border-radius:7px;text-align:center;overflow-wrap:anywhere\">Issue Tracker ↗</a></div></nav>",
+      "stats": {
+        "passed": 5,
+        "total": 5,
+        "eligible": true,
+        "actions": 3
+      },
+      "costs": {
+        "L118": 1,
+        "L119": 1,
+        "L120": 1
+      }
+    }
+  },
+  "events": [
+    {
+      "ms": 1,
+      "message": "Starting isolated browser contexts"
+    },
+    {
+      "ms": 4143,
+      "message": "baseline · 5/5 checks · 12 actions"
+    },
+    {
+      "ms": 4143,
+      "message": "Requesting three designs from Nexus Auto"
+    },
+    {
+      "ms": 5158,
+      "message": "C · deepseek-v4p1-flash-1214-ultrafast"
+    },
+    {
+      "ms": 6036,
+      "message": "B · deepseek-v4p1-flash-1214-ultrafast"
+    },
+    {
+      "ms": 8469,
+      "message": "A · deepseek-v4p1-flash-1214-ultrafast"
+    },
+    {
+      "ms": 13389,
+      "message": "A · 5/5 checks · 7 actions"
+    },
+    {
+      "ms": 13839,
+      "message": "C · 5/5 checks · 10 actions"
+    },
+    {
+      "ms": 13986,
+      "message": "B · 5/5 checks · 6 actions"
+    },
+    {
+      "ms": 13986,
+      "message": "Combining traits using the observed action counts and checks"
+    },
+    {
+      "ms": 17621,
+      "message": "evolved · 5/5 checks · 3 actions"
+    },
+    {
+      "ms": 17621,
+      "message": "Verified winner · evolved"
+    }
+  ],
+  "winner": "evolved",
+  "replay": true,
+  "finished": "2026-12-20T23:30:35.588Z"
+}
