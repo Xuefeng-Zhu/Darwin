@@ -1,0 +1,18 @@
+diff --git a/public/hydrogen/flow.json b/public/hydrogen/flow.json
+--- a/public/hydrogen/flow.json
++++ b/public/hydrogen/flow.json
+@@ -1,7 +1,7 @@
+-{
+-  "picker": "menu",
+-  "route": "bag",
+-  "address": "manual",
+-  "review": true,
+-  "accent": "black"
+-}
++{
++  "picker": "buttons",
++  "route": "direct",
++  "address": "saved",
++  "review": false,
++  "accent": "black"
++}

@@ -2,6 +2,10 @@
 
 Darwin measures how many clicks and form fills it takes to buy the intended snowboard. It drops designs that fail a browser check and tests a new combination of the surviving designs. In the [recorded experiment](hydrogen-example/report.json), the three orders took **14 actions instead of 28**. A faster design bought the wrong size.
 
+![Darwin eliminates the quickest checkout and verifies a combination of the two survivors](docs/experiment.jpg)
+
+**Review in one minute** · [Wrong-size receipt](docs/wrong-size.jpg) · [Model choices and measurements](hydrogen-example/report.json) · [Winning configuration diff](docs/hydrogen-flow.patch) · [Scoring code](engine/score.mjs)
+
 ## Local start
 
 Use Node 22.14+ and npm. The app uses Google Chrome on macOS or Linux when detected. On machines without Chrome, run `npx playwright install chromium` after installing dependencies.
@@ -49,6 +53,12 @@ npm run lab
 ```
 
 After applying it, open [the test shop](http://127.0.0.1:4387/snow.html) to see the changed defaults. The recorded experiment remains fixed. To repeat all 40 checks from recorded settings on a fresh installation, run `npm run build` then `npm run verify:hydrogen`. No model key is required.
+
+## Reproduce the buildathon result
+
+The recorded experiment used four calls to Fireworks Nexus Auto. The first three requests proposed settings in different design families. B used `deepseek-v4p1-flash-1214-ultrafast` and C used `glm-5p3-flash`. A fell back locally as described above. The final request used `deepseek-v4p1-flash-1214-ultrafast` for recombination. The report records the interruption, so its wall-clock duration includes debugging time. An earlier, separate development request produced a [first draft of the scoring logic](scripts/development.json).
+
+For a deterministic check, run `npm test`, then `npm run build` and `npm run verify:hydrogen`. The verifier uses the five saved designs with fresh browser sessions and compares each action trail and outcome to the archived record. It defaults to port 4396. A new local preset run uses different B and C settings. A new live Nexus run can produce different results.
 
 ## Earlier Mono checkout
 
