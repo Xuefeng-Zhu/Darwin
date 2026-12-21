@@ -10,6 +10,8 @@ import {
 } from 'node:fs'
 import { extname, resolve, sep } from 'node:path'
 import { newRun, run } from './engine/lab.mjs'
+import { hydrogen } from './engine/projects/hydrogen/index.mjs'
+import { placeTestOrder } from './engine/projects/hydrogen/ledger.mjs'
 import { mono } from './engine/projects/mono/index.mjs'
 import { snapshot, siteHTML, receipt, readSite } from './engine/projects/web/site.mjs'
 import { webProject, navigation } from './engine/projects/web/index.mjs'
@@ -24,6 +26,11 @@ mkdirSync(dir, { recursive: true })
 const sample = 'd957535e-cc34-4a07-af44-49826139b2f5'
 if (!existsSync(dir + '/' + sample) && existsSync('showcase/report.json'))
   cpSync('showcase', dir + '/' + sample, { recursive: true })
+if (existsSync('hydrogen-example/report.json')) {
+  const { id } = JSON.parse(readFileSync('hydrogen-example/report.json'))
+  if (/^[a-f0-9-]{36}$/.test(id) && !existsSync(dir + '/' + id))
+    cpSync('hydrogen-example', dir + '/' + id, { recursive: true })
+}
 const history = []
 for (const id of readdirSync(dir)) {
   if (/^[\da-f-]{36}$/.test(id) && existsSync(dir + '/' + id + '/report.json')) {
@@ -34,7 +41,7 @@ for (const id of readdirSync(dir)) {
   }
 }
 history.sort((a, b) => b.started.localeCompare(a.started))
-let current = history.find((r) => r.project?.version === 2)
+let current = history.find((r) => r.project?.id === 'hydrogen')
 const limit = 3
 const left = () => Math.max(0, limit - history.filter((r) => r.mode === 'nexus').length)
 const types = {
@@ -48,7 +55,7 @@ const types = {
   '.jpg': 'image/jpeg',
   '.svg': 'image/svg+xml',
 }
-http
+export const server = http
   .createServer(async (req, res) => {
     const send = (obj, status = 200) =>
       res.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(obj))
@@ -76,6 +83,20 @@ http
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(html)
         return
       }
+      if (req.method === 'POST' && path === '/api/hydrogen/order') {
+        if (req.headers.origin !== origin || req.headers['x-darwin'] !== 'order')
+          return send({ error: 'Local shop only' }, 403)
+        let body = ''
+        for await (const part of req) {
+          body += part
+          if (body.length > 3000) return send({ error: 'Order too large' }, 413)
+        }
+        try {
+          return send(placeTestOrder(JSON.parse(body)))
+        } catch {
+          return send({ error: 'Test order does not match catalog or shipping rules.' }, 400)
+        }
+      }
       if (req.method === 'POST' && path === '/api/import') {
         if (req.headers.origin !== origin || req.headers['x-darwin'] !== 'run')
           return send({ error: 'Use the local app' }, 403)
@@ -97,7 +118,8 @@ http
         const key = url.searchParams.get('project')
         let project = mono
         try {
-          if (key && key !== 'mono')
+          if (key === 'hydrogen') project = hydrogen
+          else if (key && key !== 'mono')
             project = webProject(readSite(key), url.searchParams.get('targets')?.split(',') || [])
         } catch {
           return send({ error: 'Choose one to three links from a saved page.' }, 400)
@@ -117,6 +139,7 @@ http
       if (path === '/api/state')
         return send({
           mono,
+          hydrogen,
           base,
           presets,
           goals,

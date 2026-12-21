@@ -77,40 +77,57 @@ export async function run(exp, origin) {
           ' actions',
       )
     }
-    exp.rows.baseline = {
-      design: base,
-      reason: project.sourceUrl
-        ? 'Read-only copy of ' + project.sourceUrl
-        : 'Current Mono checkout, loaded from checkout.json.',
-    }
-    await test('baseline')
-    if (!exp.rows.baseline.stats.eligible)
-      throw Error(
-        'Baseline did not pass the full suite. Inspect its evidence before running candidates.',
-      )
-    exp.phase = 1
     const live = exp.mode === 'nexus'
     const ids = Object.keys(presets)
-    record(
-      live
-        ? 'Requesting three designs from Nexus Auto'
-        : 'Loading three reproducible local designs',
-    )
-    const all = await Promise.allSettled(
-      ids.map(async (id) => {
-        exp.rows[id] = live
-          ? await propose(id, exp.goal)
-          : {
-              design: presets[id],
-              reason:
-                project.id === 'mono' && id === 'A'
-                  ? 'Stress test with the promo field removed.'
-                  : 'Local reference design.',
-            }
-        record(id + ' · ' + (exp.rows[id].model || 'local'))
-      }),
-    )
-    for (const res of all) if (res.status === 'rejected') throw res.reason
+    if (exp.phase === 0) {
+      exp.rows.baseline = {
+        design: base,
+        reason:
+          project.baselineReason ||
+          (project.sourceUrl
+            ? 'Read-only copy of ' + project.sourceUrl
+            : 'Current Mono checkout, loaded from checkout.json.'),
+      }
+      await test('baseline')
+      if (!exp.rows.baseline.stats.eligible)
+        throw Error(
+          'Baseline did not pass the full suite. Inspect its evidence before running candidates.',
+        )
+      exp.phase = 1
+      record(
+        live
+          ? 'Requesting three designs from Nexus Auto'
+          : 'Loading three reproducible local designs',
+      )
+      const all = await Promise.allSettled(
+        ids.map(async (id) => {
+          exp.rows[id] = live
+            ? await propose(id, exp.goal)
+            : {
+                design: presets[id],
+                reason:
+                  project.id === 'mono' && id === 'A'
+                    ? 'Stress test with the promo field removed.'
+                    : 'Local reference design.',
+              }
+          record(
+            id +
+              ' · ' +
+              (exp.rows[id].model || 'local') +
+              (exp.rows[id].fallback ? ' · local fallback' : ''),
+          )
+        }),
+      )
+      for (const res of all) if (res.status === 'rejected') throw res.reason
+    } else {
+      if (
+        exp.phase !== 1 ||
+        !exp.rows.baseline?.stats.eligible ||
+        !ids.every((id) => exp.rows[id]?.design && !exp.rows[id].checks)
+      )
+        throw Error('Expected a verified baseline and untested proposals')
+      record('Resuming with a verified baseline and saved proposals')
+    }
     exp.phase = 2
     const checked = await Promise.allSettled(ids.map(test))
     for (const res of checked) if (res.status === 'rejected') throw res.reason
@@ -137,10 +154,13 @@ export async function run(exp, origin) {
       ? await propose('evolved', exp.goal, facts)
       : {
           design: evolve(parents),
-          reason: project.sourceUrl
-            ? 'Combine direct access with the full menu link set.'
-            : 'Combine the fastest guest form with saved details and an open promo field.',
+          reason:
+            project.localReason ||
+            (project.sourceUrl
+              ? 'Combine direct access with the full menu link set.'
+              : 'Combine the fastest guest form with saved details and an open promo field.'),
         }
+    if (exp.rows.evolved.fallback) record('Invalid model output · used local recombination')
     if (project.inheritance) {
       const traits = project.inheritance(parents, exp.rows.evolved.design)
       if (Object.values(traits).some((ids) => !ids.length)) throw Error('Unverified parent trait')

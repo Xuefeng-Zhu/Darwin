@@ -63,7 +63,8 @@ export default function Replay({ exp, scenarios, labels, project }) {
                 {step >= trail.length
                   ? project.sourceUrl
                     ? 'Link verified'
-                    : (check.cents ? '$' + (check.cents / 100).toFixed(2) + ' · ' : '') +
+                    : (check.size ? check.size + ' · ' : '') +
+                      (check.cents ? '$' + (check.cents / 100).toFixed(2) + ' · ' : '') +
                       (check.pass ? 'Order verified' : 'Failed check')
                   : !step
                     ? 'Start'

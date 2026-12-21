@@ -32,11 +32,17 @@ function useProject() {
   const source = (design, guest = false) =>
     web
       ? project.page + '?design=' + encodeURIComponent(JSON.stringify(design))
-      : monoSource(design, guest)
+      : project.id === 'hydrogen'
+        ? project.page +
+          '?user=' +
+          (guest ? 'guest' : 'returning') +
+          '&design=' +
+          encodeURIComponent(JSON.stringify(design))
+        : monoSource(design, guest)
   const download = (exp, id) =>
     web
       ? save('darwin-navigation.html', exp.rows[id].snippet)
-      : patch(exp.rows.baseline.design, exp.rows[id].design)
+      : patch(exp.rows.baseline.design, exp.rows[id].design, project.file)
   return {
     ...project,
     labels,
@@ -76,18 +82,17 @@ const lines = (object, mark) =>
     .split('\n')
     .map((l) => mark + l)
     .join('\n')
-function patch(base, spec) {
-  const file = 'public/mono/checkout.json'
+function patch(base, spec, file = 'public/mono/checkout.json') {
   const text = [
     'diff --git a/' + file + ' b/' + file,
     '--- a/' + file,
     '+++ b/' + file,
-    '@@ -1,8 +1,8 @@',
+    '@@ -1,' + (Object.keys(base).length + 2) + ' +1,' + (Object.keys(spec).length + 2) + ' @@',
     lines(base, '-'),
     lines(spec, '+'),
     '',
   ].join('\n')
-  save('mono-checkout.patch', text)
+  save(file.includes('hydrogen') ? 'hydrogen-flow.patch' : 'mono-checkout.patch', text)
 }
 function Modal({ title, close, children, wide = false }) {
   const dialog = useRef()
@@ -119,14 +124,16 @@ function Modal({ title, close, children, wide = false }) {
   )
 }
 function Preview({ id, spec }) {
-  const { desc, source, web } = useProject()
+  const { desc, source, web, id: projectId } = useProject()
   const ref = useRef()
   const [scale, setScale] = useState(0.65)
   useEffect(() => {
-    const observer = new ResizeObserver(([e]) => setScale(e.contentRect.width / (web ? 1280 : 584)))
+    const observer = new ResizeObserver(([e]) =>
+      setScale(e.contentRect.width / (web ? 1280 : projectId === 'hydrogen' ? 880 : 584)),
+    )
     observer.observe(ref.current)
     return () => observer.disconnect()
-  }, [web])
+  }, [web, projectId])
   return (
     <div className="preview" ref={ref}>
       <iframe
@@ -339,7 +346,11 @@ function Summary({ exp, open, replay }) {
           {start} <ArrowRight size={13} /> {end} across {paths.length}{' '}
           {web ? (paths.length === 1 ? 'link' : 'links') : 'scenarios'} · {labels[winner]}
           {tied.length ? ' tied with ' + tied.map((k) => labels[k]).join(', ') : ' wins'} ·{' '}
-          {exp.mode === 'nexus' ? 'Nexus Auto' : 'Local presets'}
+          {exp.mode === 'nexus'
+            ? Object.values(exp.rows).some((r) => r.fallback)
+              ? 'Nexus Auto + local fallback'
+              : 'Nexus Auto'
+            : 'Local presets'}
         </span>
       </div>
       <div className="summaryActions">
@@ -363,19 +374,22 @@ function Compare({ exp, inspect }) {
     <div className="note">
       <p>{rows[winner].reason}</p>
       <div className="duo">
-        {['baseline', winner === 'baseline' ? 'evolved' : winner].map((k) => (
-          <div key={k}>
-            <button onClick={() => inspect(k)}>
-              {desc(k)} <SquareArrowOutUpRight size={15} />
-            </button>
-            <Preview id={k} spec={rows[k].design} />
-            {paths.map((key) => (
-              <p className="path" key={key}>
-                {web ? scenarios[key] : key} <b>{rows[k].costs[key]} actions</b>
-              </p>
-            ))}
-          </div>
-        ))}
+        {['baseline', winner === 'baseline' ? (rows.evolved ? 'evolved' : 'A') : winner].map(
+          (k) => (
+            <div key={k}>
+              <button onClick={() => inspect(k)}>
+                {desc(k)} <SquareArrowOutUpRight size={15} />
+              </button>
+              <Preview id={k} spec={rows[k].design} />
+              {paths.map((key) => (
+                <p className="path" key={key}>
+                  {web || exp.project?.id === 'hydrogen' ? scenarios[key] : key}{' '}
+                  <b>{rows[k].costs[key]} actions</b>
+                </p>
+              ))}
+            </div>
+          ),
+        )}
       </div>
       <p>
         {web
@@ -404,7 +418,13 @@ function Compare({ exp, inspect }) {
         </button>
         {exported && (
           <b className="green" role="status">
-            ✓ {web ? 'darwin-navigation.html' : 'mono-checkout.patch'} exported
+            ✓{' '}
+            {web
+              ? 'darwin-navigation.html'
+              : exp.project?.id === 'hydrogen'
+                ? 'hydrogen-flow.patch'
+                : 'mono-checkout.patch'}{' '}
+            exported
           </b>
         )}
       </div>
@@ -477,6 +497,7 @@ function App() {
     setArchived()
     setImporting(false)
     setFresh(false)
+    if (location.search) history.replaceState(null, '', '/')
     setError('')
     try {
       const res = await fetch('/api/run?' + new URLSearchParams({ ...config, mode }), {
@@ -503,7 +524,7 @@ function App() {
           title: 'Mono checkout',
           labels: { ...data.mono.labels, A: 'One page' },
         }
-      : data.mono)
+      : data.hydrogen)
   const evolution = project.version === 2
   const web = !!project.sourceUrl,
     setup = modal?.mono ? data.mono : project
@@ -514,15 +535,22 @@ function App() {
     check = modal?.check
   const inspect = (id) => show({ type: 'profile', id })
   const lookup = (id) => rows[id]?.design || project.presets[id] || project.base
-  const options = mode === 'nexus' && (!data.nexus || !data.remaining)
+  const snow = project.id === 'hydrogen'
+  const available = data.remaining
+  const options = mode === 'nexus' && (!data.nexus || !available)
   return (
     <Context.Provider value={project}>
-      <div className={web ? 'web' : 'checkout'}>
+      <div className={web ? 'web' : snow ? 'checkout snow' : 'checkout'}>
         <header className="top">
           <div className="frame bar">
             <img src="/darwin.svg" alt="" />
             <strong>Darwin</strong>
-            <span className="title">Experiment lab</span>
+            <span className="title">{snow ? 'Shopify Hydrogen' : 'Experiment lab'}</span>
+            {!snow && (
+              <a className="backHydrogen" href="/?new">
+                Hydrogen lab
+              </a>
+            )}
             {!web && (
               <button
                 className="smallbtn addSite"
@@ -689,8 +717,13 @@ function App() {
           {exp && (
             <details>
               <summary>
-                Run log · {exp.mode === 'nexus' ? 'Nexus Auto' : 'Local presets'} ·{' '}
-                {when(exp.started)}
+                Run log ·{' '}
+                {exp.mode === 'nexus'
+                  ? Object.values(exp.rows).some((r) => r.fallback)
+                    ? 'Nexus Auto + local fallback'
+                    : 'Nexus Auto'
+                  : 'Local presets'}{' '}
+                · {when(exp.started)}
               </summary>
               <p>{project.goals[exp.goal]}</p>
               {exp.events.map((e, i) => (
@@ -769,6 +802,15 @@ function App() {
                 <b>{modal.site ? new URL(modal.site.url).hostname : setup.title}</b>. Choose how
                 Darwin creates and combines three designs.
               </p>
+              {!modal.site && setup.id === 'hydrogen' && (
+                <div className="stress">
+                  <b>Target · 158 cm at $600.00</b>
+                  <p>
+                    Quick buy skips size selection as a stress test. Only verified designs can pass
+                    on traits. All carts and orders in this lab are local simulations.
+                  </p>
+                </div>
+              )}
               {!modal.site && setup.id === 'mono' && (
                 <div className="stress">
                   <b>Stress test · Minimal checkout</b>
@@ -782,8 +824,11 @@ function App() {
                 Generation
                 <select value={mode} onChange={(e) => setMode(e.target.value)}>
                   <option value="offline">Local presets · No API calls</option>
-                  <option value="nexus" disabled={!data.nexus || !data.remaining}>
-                    Nexus Auto · {data.nexus ? data.remaining + ' runs left' : 'Key required'}
+                  <option value="nexus" disabled={!data.nexus || !available}>
+                    Nexus Auto ·{' '}
+                    {data.nexus
+                      ? available + (available === 1 ? ' run left' : ' runs left')
+                      : 'Key required'}
                   </option>
                 </select>
               </label>

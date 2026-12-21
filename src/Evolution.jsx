@@ -14,9 +14,17 @@ const amounts = (cents) => (cents == null ? '—' : '$' + (cents / 100).toFixed(
 const evidence = (exp, id, suffix) => '/evidence/' + exp.id + '/' + id + '-' + suffix + '.jpg'
 const coupon = (row) => row?.checks?.find((c) => c.id === 'coupon')
 const describe = {
+  picker: { buttons: 'Size buttons', menu: 'Size menu', default: 'Default size' },
+  route: { bag: 'Open bag', drawer: 'Cart drawer', direct: 'Buy now' },
   layout: { single: 'One page', guided: 'Guided steps' },
   name: { full: 'Full name', split: 'Split name' },
-  address: { card: 'Saved address', prefill: 'Prefilled address', button: 'Use saved' },
+  address: {
+    saved: 'Saved address',
+    manual: 'Manual address',
+    card: 'Saved address',
+    prefill: 'Prefilled address',
+    button: 'Use saved',
+  },
   promo: { none: 'No promo field', visible: 'Visible promo', hidden: 'Hidden promo' },
   review: { false: 'Direct submit', true: 'Review step' },
 }
@@ -58,6 +66,7 @@ function Live({ exp, id, row, project }) {
   )
 }
 export function Evolution({ exp, project, show, inspect, preview }) {
+  const snow = project.id === 'hydrogen'
   const rows = exp?.rows || {},
     base = rows.baseline,
     child = rows.evolved,
@@ -70,14 +79,25 @@ export function Evolution({ exp, project, show, inspect, preview }) {
     <section className="evolution">
       <div className="trunk">
         <button onClick={() => inspect('baseline')} className="trunkTitle">
-          <img src="/mono/headphones.webp" alt="" />
+          <img src={snow ? '/hydrogen/board.jpg' : '/mono/headphones.webp'} alt="" />
           <span>
-            <b>Mono Studio Headphones</b>
-            <small>$149.00 · Simulated checkout</small>
+            <b>{snow ? 'The Hydrogen Snowboard' : 'Mono Studio Headphones'}</b>
+            <small>
+              {snow ? 'hydrogen.shop · Test storefront' : '$149.00 · Simulated checkout'}
+            </small>
           </span>
         </button>
         <div className="rule">
-          <ReceiptText size={18} /> MONO10 <span>must total</span> <b>$134.10</b>
+          <ReceiptText size={18} />
+          {snow ? (
+            <>
+              158 cm <span>must total</span> <b>$600.00</b>
+            </>
+          ) : (
+            <>
+              MONO10 <span>must total</span> <b>$134.10</b>
+            </>
+          )}
         </div>
         <div className="baseStats">
           <small>Baseline</small>
@@ -148,9 +168,11 @@ export function Evolution({ exp, project, show, inspect, preview }) {
                     onClick={() => show({ type: 'proof', id, check: failed })}
                   >
                     <CircleAlert size={16} />
-                    {failed.id === 'coupon' && failed.cents
-                      ? 'MONO10 · ' + amounts(failed.cents)
-                      : 'Check failed'}
+                    {snow && failed.size
+                      ? failed.size + ' · ' + amounts(failed.cents)
+                      : failed.id === 'coupon' && failed.cents
+                        ? 'MONO10 · ' + amounts(failed.cents)
+                        : 'Check failed'}
                     <span>
                       Details <ChevronRight size={14} />
                     </span>
@@ -158,12 +180,12 @@ export function Evolution({ exp, project, show, inspect, preview }) {
                 ) : (
                   <div className="features">
                     {id === 'A' ? 'Stress test · ' : ''}
-                    {describe.promo[spec.promo]} ·{' '}
-                    {
-                      describe[id === 'C' ? 'address' : 'name'][
-                        id === 'C' ? spec.address : spec.name
-                      ]
-                    }
+                    {snow ? describe.picker[spec.picker] : describe.promo[spec.promo]} ·{' '}
+                    {snow
+                      ? describe.route[spec.route]
+                      : describe[id === 'C' ? 'address' : 'name'][
+                          id === 'C' ? spec.address : spec.name
+                        ]}
                   </div>
                 )}
               </div>
@@ -237,15 +259,23 @@ export function Failure({ exp, id, check }) {
         <span>
           <X size={16} /> Excluded from the next generation
         </span>
-        <h3>{check.id === 'coupon' ? 'Discount check failed' : 'Checkout check failed'}</h3>
+        <h3>
+          {check.size
+            ? 'Wrong snowboard size'
+            : check.id === 'coupon'
+              ? 'Discount check failed'
+              : 'Checkout check failed'}
+        </h3>
         <p>{check.issue?.split('\n')[0]}</p>
-        {check.id === 'coupon' && (
+        {(check.size || check.id === 'coupon') && (
           <div className="ledger">
             <div>
-              Expected<b>{amounts(check.expectedCents ?? ref?.cents)}</b>
+              Expected {check.expectedSize}
+              <b>{amounts(check.expectedCents ?? ref?.cents)}</b>
             </div>
             <div>
-              Recorded<b className="red">{amounts(check.cents)}</b>
+              Recorded {check.size}
+              <b className="red">{amounts(check.cents)}</b>
             </div>
           </div>
         )}

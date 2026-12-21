@@ -1,0 +1,1186 @@
+{
+  "id": "a5d30176-9d3a-4986-9611-356846266976",
+  "project": {
+    "id": "hydrogen",
+    "version": 2,
+    "title": "Hydrogen shopping lab",
+    "subtitle": "Buy the 158 cm snowboard. Verify the size, price and quantity before selecting a winner.",
+    "labels": {
+      "A": "Quick buy",
+      "B": "Size buttons",
+      "C": "Express"
+    },
+    "scenarios": {
+      "target": "Buy 158 cm",
+      "repeat": "Returning · 160 cm",
+      "standard": "Buy 154 cm",
+      "switchSize": "Change size before adding",
+      "pair": "Two boards · 158 cm",
+      "invalid": "Reject invalid ZIP",
+      "mobile": "Mobile checkout · 390 px",
+      "duplicate": "Prevent duplicate order"
+    },
+    "paths": [
+      "target",
+      "repeat",
+      "standard"
+    ],
+    "defaultPath": "target",
+    "goals": {
+      "balanced": "Minimize clicks and fills across three snowboard orders."
+    },
+    "catalog": {
+      "name": "The Hydrogen Snowboard",
+      "url": "https://hydrogen.shop/products/v2-snowboard",
+      "recordedAt": "2026-12-21T00:46:50.951Z",
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/41007289630776",
+          "size": "154cm",
+          "availableForSale": true,
+          "price": {
+            "amount": "500",
+            "currencyCode": "USD"
+          },
+          "url": "https://hydrogen.shop/products/v2-snowboard?Color=Turquoise&Size=154cm&Binding+mount=Nested&Material=Carbon-fiber"
+        },
+        {
+          "id": "gid://shopify/ProductVariant/41007289729080",
+          "size": "158cm",
+          "availableForSale": true,
+          "price": {
+            "amount": "600",
+            "currencyCode": "USD"
+          },
+          "url": "https://hydrogen.shop/products/v2-snowboard?Color=Turquoise&Size=158cm&Binding+mount=Nested&Material=Carbon-fiber"
+        },
+        {
+          "id": "gid://shopify/ProductVariant/41007289827384",
+          "size": "160cm",
+          "availableForSale": true,
+          "price": {
+            "amount": "700",
+            "currencyCode": "USD"
+          },
+          "url": "https://hydrogen.shop/products/v2-snowboard?Color=Turquoise&Size=160cm&Binding+mount=Nested&Material=Carbon-fiber"
+        }
+      ],
+      "images": [
+        {
+          "file": "rider.jpg",
+          "source": "https://cdn.shopify.com/s/files/1/0551/4566/0472/products/PDP5.jpg?v=1655932274&width=750&height=940&crop=center"
+        },
+        {
+          "file": "board.jpg",
+          "source": "https://cdn.shopify.com/s/files/1/0551/4566/0472/files/Main_7dd3f38c-b500-42c8-9033-3c3c847fe154.jpg?v=1710175613&width=750&height=940&crop=center"
+        }
+      ]
+    },
+    "base": {
+      "picker": "menu",
+      "route": "bag",
+      "address": "manual",
+      "review": true,
+      "accent": "black"
+    },
+    "presets": {
+      "A": {
+        "picker": "default",
+        "route": "direct",
+        "address": "saved",
+        "review": false,
+        "accent": "black"
+      },
+      "B": {
+        "picker": "buttons",
+        "route": "drawer",
+        "address": "manual",
+        "review": true,
+        "accent": "pine"
+      },
+      "C": {
+        "picker": "menu",
+        "route": "direct",
+        "address": "saved",
+        "review": false,
+        "accent": "blue"
+      }
+    },
+    "file": "public/hydrogen/flow.json",
+    "page": "/snow.html",
+    "details": "Official Shopify Hydrogen SDK. Catalog snapshot from hydrogen.shop. Cart, shipping and test order confirmation run locally. No money changes hands.",
+    "footer": "Shopify Hydrogen · Local test orders only · Sizes and prices recorded from hydrogen.shop",
+    "baselineReason": "Reference Hydrogen test storefront. The selected variant, quantity and price are checked against the imported catalog.",
+    "localReason": "Recombine the size selector and checkout controls available in passing designs."
+  },
+  "mode": "nexus",
+  "goal": "balanced",
+  "started": "2026-12-21T00:54:18.023Z",
+  "phase": 4,
+  "status": "done",
+  "rows": {
+    "baseline": {
+      "design": {
+        "picker": "menu",
+        "route": "bag",
+        "address": "manual",
+        "review": true,
+        "accent": "black"
+      },
+      "reason": "Reference Hydrogen test storefront. The selected variant, quantity and price are checked against the imported catalog.",
+      "checks": [
+        {
+          "id": "target",
+          "pass": true,
+          "trail": [
+            "Open sizes",
+            "Choose 158cm",
+            "Add to cart",
+            "View cart",
+            "Checkout",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Review order",
+            "Place test order"
+          ],
+          "actions": 10,
+          "expectedSize": "158cm",
+          "expectedCents": 60000,
+          "size": "158cm",
+          "cents": 60000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289729080",
+          "qty": 1,
+          "orders": 1
+        },
+        {
+          "id": "repeat",
+          "pass": true,
+          "trail": [
+            "Open sizes",
+            "Choose 160cm",
+            "Add to cart",
+            "View cart",
+            "Checkout",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Review order",
+            "Place test order"
+          ],
+          "actions": 10,
+          "expectedSize": "160cm",
+          "expectedCents": 70000,
+          "size": "160cm",
+          "cents": 70000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289827384",
+          "qty": 1,
+          "orders": 1
+        },
+        {
+          "id": "standard",
+          "pass": true,
+          "trail": [
+            "Add to cart",
+            "View cart",
+            "Checkout",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Review order",
+            "Place test order"
+          ],
+          "actions": 8,
+          "expectedSize": "154cm",
+          "expectedCents": 50000,
+          "size": "154cm",
+          "cents": 50000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289630776",
+          "qty": 1,
+          "orders": 1
+        },
+        {
+          "id": "switchSize",
+          "pass": true,
+          "trail": [
+            "Open sizes",
+            "Choose 160cm",
+            "Open sizes",
+            "Choose 158cm",
+            "Add to cart",
+            "View cart",
+            "Checkout",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Review order",
+            "Place test order"
+          ],
+          "actions": 12,
+          "expectedSize": "158cm",
+          "expectedCents": 60000,
+          "size": "158cm",
+          "cents": 60000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289729080",
+          "qty": 1,
+          "orders": 1
+        },
+        {
+          "id": "pair",
+          "pass": true,
+          "trail": [
+            "Open sizes",
+            "Choose 158cm",
+            "Add a second board",
+            "Add to cart",
+            "View cart",
+            "Checkout",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Review order",
+            "Place test order"
+          ],
+          "actions": 11,
+          "expectedSize": "158cm",
+          "expectedCents": 120000,
+          "size": "158cm",
+          "cents": 120000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289729080",
+          "qty": 2,
+          "orders": 1
+        },
+        {
+          "id": "invalid",
+          "pass": true,
+          "trail": [
+            "Open sizes",
+            "Choose 158cm",
+            "Add to cart",
+            "View cart",
+            "Checkout",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Try invalid address"
+          ],
+          "actions": 9,
+          "expectedSize": "158cm",
+          "expectedCents": 60000,
+          "orders": 0
+        },
+        {
+          "id": "mobile",
+          "pass": true,
+          "trail": [
+            "Open sizes",
+            "Choose 158cm",
+            "Add to cart",
+            "View cart",
+            "Checkout",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Review order",
+            "Place test order"
+          ],
+          "actions": 10,
+          "expectedSize": "158cm",
+          "expectedCents": 60000,
+          "size": "158cm",
+          "cents": 60000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289729080",
+          "qty": 1,
+          "orders": 1
+        },
+        {
+          "id": "duplicate",
+          "pass": true,
+          "trail": [
+            "Open sizes",
+            "Choose 158cm",
+            "Add to cart",
+            "View cart",
+            "Checkout",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Review order",
+            "Submit twice"
+          ],
+          "actions": 10,
+          "expectedSize": "158cm",
+          "expectedCents": 60000,
+          "size": "158cm",
+          "cents": 60000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289729080",
+          "qty": 1,
+          "orders": 1
+        }
+      ],
+      "stats": {
+        "passed": 8,
+        "total": 8,
+        "eligible": true,
+        "actions": 28
+      },
+      "costs": {
+        "target": 10,
+        "repeat": 10,
+        "standard": 8
+      }
+    },
+    "B": {
+      "design": {
+        "picker": "buttons",
+        "route": "drawer",
+        "address": "saved",
+        "review": true,
+        "accent": "black"
+      },
+      "reason": "Buttons and drawer minimize size and shipping actions, while saved address reduces returning-customer effort.",
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tokens": 1047,
+      "ms": 1898,
+      "checks": [
+        {
+          "id": "target",
+          "pass": true,
+          "trail": [
+            "Choose 158cm",
+            "Add to cart",
+            "Checkout",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Review order",
+            "Place test order"
+          ],
+          "actions": 8,
+          "expectedSize": "158cm",
+          "expectedCents": 60000,
+          "size": "158cm",
+          "cents": 60000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289729080",
+          "qty": 1,
+          "orders": 1
+        },
+        {
+          "id": "repeat",
+          "pass": true,
+          "trail": [
+            "Choose 160cm",
+            "Add to cart",
+            "Checkout",
+            "Review order",
+            "Place test order"
+          ],
+          "actions": 5,
+          "expectedSize": "160cm",
+          "expectedCents": 70000,
+          "size": "160cm",
+          "cents": 70000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289827384",
+          "qty": 1,
+          "orders": 1
+        },
+        {
+          "id": "standard",
+          "pass": true,
+          "trail": [
+            "Add to cart",
+            "Checkout",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Review order",
+            "Place test order"
+          ],
+          "actions": 7,
+          "expectedSize": "154cm",
+          "expectedCents": 50000,
+          "size": "154cm",
+          "cents": 50000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289630776",
+          "qty": 1,
+          "orders": 1
+        },
+        {
+          "id": "switchSize",
+          "pass": true,
+          "trail": [
+            "Choose 160cm",
+            "Choose 158cm",
+            "Add to cart",
+            "Checkout",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Review order",
+            "Place test order"
+          ],
+          "actions": 9,
+          "expectedSize": "158cm",
+          "expectedCents": 60000,
+          "size": "158cm",
+          "cents": 60000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289729080",
+          "qty": 1,
+          "orders": 1
+        },
+        {
+          "id": "pair",
+          "pass": true,
+          "trail": [
+            "Choose 158cm",
+            "Add a second board",
+            "Add to cart",
+            "Checkout",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Review order",
+            "Place test order"
+          ],
+          "actions": 9,
+          "expectedSize": "158cm",
+          "expectedCents": 120000,
+          "size": "158cm",
+          "cents": 120000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289729080",
+          "qty": 2,
+          "orders": 1
+        },
+        {
+          "id": "invalid",
+          "pass": true,
+          "trail": [
+            "Choose 158cm",
+            "Add to cart",
+            "Checkout",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Try invalid address"
+          ],
+          "actions": 7,
+          "expectedSize": "158cm",
+          "expectedCents": 60000,
+          "orders": 0
+        },
+        {
+          "id": "mobile",
+          "pass": true,
+          "trail": [
+            "Choose 158cm",
+            "Add to cart",
+            "Checkout",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Review order",
+            "Place test order"
+          ],
+          "actions": 8,
+          "expectedSize": "158cm",
+          "expectedCents": 60000,
+          "size": "158cm",
+          "cents": 60000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289729080",
+          "qty": 1,
+          "orders": 1
+        },
+        {
+          "id": "duplicate",
+          "pass": true,
+          "trail": [
+            "Choose 158cm",
+            "Add to cart",
+            "Checkout",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Review order",
+            "Submit twice"
+          ],
+          "actions": 8,
+          "expectedSize": "158cm",
+          "expectedCents": 60000,
+          "size": "158cm",
+          "cents": 60000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289729080",
+          "qty": 1,
+          "orders": 1
+        }
+      ],
+      "stats": {
+        "passed": 8,
+        "total": 8,
+        "eligible": true,
+        "actions": 20
+      },
+      "costs": {
+        "target": 8,
+        "repeat": 5,
+        "standard": 7
+      }
+    },
+    "C": {
+      "design": {
+        "picker": "menu",
+        "route": "direct",
+        "address": "saved",
+        "review": false,
+        "accent": "black"
+      },
+      "reason": "Direct checkout avoids extra bag clicks, saved address minimizes the returning customer's actions, no review reduces steps, and black is a neutral visual accent.",
+      "model": "glm-5p3-flash",
+      "tokens": 766,
+      "ms": 5529,
+      "checks": [
+        {
+          "id": "target",
+          "pass": true,
+          "trail": [
+            "Open sizes",
+            "Choose 158cm",
+            "Buy now",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Place test order"
+          ],
+          "actions": 7,
+          "expectedSize": "158cm",
+          "expectedCents": 60000,
+          "size": "158cm",
+          "cents": 60000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289729080",
+          "qty": 1,
+          "orders": 1
+        },
+        {
+          "id": "repeat",
+          "pass": true,
+          "trail": [
+            "Open sizes",
+            "Choose 160cm",
+            "Buy now",
+            "Place test order"
+          ],
+          "actions": 4,
+          "expectedSize": "160cm",
+          "expectedCents": 70000,
+          "size": "160cm",
+          "cents": 70000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289827384",
+          "qty": 1,
+          "orders": 1
+        },
+        {
+          "id": "standard",
+          "pass": true,
+          "trail": [
+            "Buy now",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Place test order"
+          ],
+          "actions": 5,
+          "expectedSize": "154cm",
+          "expectedCents": 50000,
+          "size": "154cm",
+          "cents": 50000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289630776",
+          "qty": 1,
+          "orders": 1
+        },
+        {
+          "id": "switchSize",
+          "pass": true,
+          "trail": [
+            "Open sizes",
+            "Choose 160cm",
+            "Open sizes",
+            "Choose 158cm",
+            "Buy now",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Place test order"
+          ],
+          "actions": 9,
+          "expectedSize": "158cm",
+          "expectedCents": 60000,
+          "size": "158cm",
+          "cents": 60000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289729080",
+          "qty": 1,
+          "orders": 1
+        },
+        {
+          "id": "pair",
+          "pass": true,
+          "trail": [
+            "Open sizes",
+            "Choose 158cm",
+            "Add a second board",
+            "Buy now",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Place test order"
+          ],
+          "actions": 8,
+          "expectedSize": "158cm",
+          "expectedCents": 120000,
+          "size": "158cm",
+          "cents": 120000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289729080",
+          "qty": 2,
+          "orders": 1
+        },
+        {
+          "id": "invalid",
+          "pass": true,
+          "trail": [
+            "Open sizes",
+            "Choose 158cm",
+            "Buy now",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Try invalid address"
+          ],
+          "actions": 7,
+          "expectedSize": "158cm",
+          "expectedCents": 60000,
+          "orders": 0
+        },
+        {
+          "id": "mobile",
+          "pass": true,
+          "trail": [
+            "Open sizes",
+            "Choose 158cm",
+            "Buy now",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Place test order"
+          ],
+          "actions": 7,
+          "expectedSize": "158cm",
+          "expectedCents": 60000,
+          "size": "158cm",
+          "cents": 60000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289729080",
+          "qty": 1,
+          "orders": 1
+        },
+        {
+          "id": "duplicate",
+          "pass": true,
+          "trail": [
+            "Open sizes",
+            "Choose 158cm",
+            "Buy now",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Submit twice"
+          ],
+          "actions": 7,
+          "expectedSize": "158cm",
+          "expectedCents": 60000,
+          "size": "158cm",
+          "cents": 60000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289729080",
+          "qty": 1,
+          "orders": 1
+        }
+      ],
+      "stats": {
+        "passed": 8,
+        "total": 8,
+        "eligible": true,
+        "actions": 16
+      },
+      "costs": {
+        "target": 7,
+        "repeat": 4,
+        "standard": 5
+      }
+    },
+    "A": {
+      "design": {
+        "picker": "default",
+        "route": "direct",
+        "address": "saved",
+        "review": false,
+        "accent": "black"
+      },
+      "reason": "Local stress-test preset. The original model response failed JSON parsing.",
+      "fallback": true,
+      "checks": [
+        {
+          "id": "target",
+          "pass": false,
+          "issue": "Requested 158cm at $600. The test order contains 154cm at $500.",
+          "trail": [
+            "Buy now",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Place test order"
+          ],
+          "actions": 5,
+          "expectedSize": "158cm",
+          "expectedCents": 60000,
+          "size": "154cm",
+          "cents": 50000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289630776",
+          "qty": 1,
+          "orders": 1
+        },
+        {
+          "id": "repeat",
+          "pass": false,
+          "issue": "Requested 160cm at $700. The test order contains 154cm at $500.",
+          "trail": [
+            "Buy now",
+            "Place test order"
+          ],
+          "actions": 2,
+          "expectedSize": "160cm",
+          "expectedCents": 70000,
+          "size": "154cm",
+          "cents": 50000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289630776",
+          "qty": 1,
+          "orders": 1
+        },
+        {
+          "id": "standard",
+          "pass": true,
+          "trail": [
+            "Buy now",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Place test order"
+          ],
+          "actions": 5,
+          "expectedSize": "154cm",
+          "expectedCents": 50000,
+          "size": "154cm",
+          "cents": 50000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289630776",
+          "qty": 1,
+          "orders": 1
+        },
+        {
+          "id": "switchSize",
+          "pass": false,
+          "issue": "Requested 158cm at $600. The test order contains 154cm at $500.",
+          "trail": [
+            "Buy now",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Place test order"
+          ],
+          "actions": 5,
+          "expectedSize": "158cm",
+          "expectedCents": 60000,
+          "size": "154cm",
+          "cents": 50000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289630776",
+          "qty": 1,
+          "orders": 1
+        },
+        {
+          "id": "pair",
+          "pass": false,
+          "issue": "Requested 158cm at $1200. The test order contains 154cm at $1000.",
+          "trail": [
+            "Add a second board",
+            "Buy now",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Place test order"
+          ],
+          "actions": 6,
+          "expectedSize": "158cm",
+          "expectedCents": 120000,
+          "size": "154cm",
+          "cents": 100000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289630776",
+          "qty": 2,
+          "orders": 1
+        },
+        {
+          "id": "invalid",
+          "pass": true,
+          "trail": [
+            "Buy now",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Try invalid address"
+          ],
+          "actions": 5,
+          "expectedSize": "158cm",
+          "expectedCents": 60000,
+          "orders": 0
+        },
+        {
+          "id": "mobile",
+          "pass": false,
+          "issue": "Requested 158cm at $600. The test order contains 154cm at $500.",
+          "trail": [
+            "Buy now",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Place test order"
+          ],
+          "actions": 5,
+          "expectedSize": "158cm",
+          "expectedCents": 60000,
+          "size": "154cm",
+          "cents": 50000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289630776",
+          "qty": 1,
+          "orders": 1
+        },
+        {
+          "id": "duplicate",
+          "pass": false,
+          "issue": "Requested 158cm at $600. The test order contains 154cm at $500.",
+          "trail": [
+            "Buy now",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Submit twice"
+          ],
+          "actions": 5,
+          "expectedSize": "158cm",
+          "expectedCents": 60000,
+          "size": "154cm",
+          "cents": 50000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289630776",
+          "qty": 1,
+          "orders": 1
+        }
+      ],
+      "rejected": {
+        "check": "target",
+        "issue": "Requested 158cm at $600. The test order contains 154cm at $500."
+      },
+      "stats": {
+        "passed": 2,
+        "total": 8,
+        "eligible": false,
+        "actions": 12
+      },
+      "costs": {
+        "target": 5,
+        "repeat": 2,
+        "standard": 5
+      }
+    },
+    "evolved": {
+      "design": {
+        "picker": "buttons",
+        "route": "direct",
+        "address": "saved",
+        "review": false,
+        "accent": "black"
+      },
+      "reason": "Buttons minimize size-change clicks, direct routing saves a click, and skipping review reduces actions while preserving exact-size selection.",
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tokens": 1686,
+      "ms": 2411,
+      "checks": [
+        {
+          "id": "target",
+          "pass": true,
+          "trail": [
+            "Choose 158cm",
+            "Buy now",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Place test order"
+          ],
+          "actions": 6,
+          "expectedSize": "158cm",
+          "expectedCents": 60000,
+          "size": "158cm",
+          "cents": 60000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289729080",
+          "qty": 1,
+          "orders": 1
+        },
+        {
+          "id": "repeat",
+          "pass": true,
+          "trail": [
+            "Choose 160cm",
+            "Buy now",
+            "Place test order"
+          ],
+          "actions": 3,
+          "expectedSize": "160cm",
+          "expectedCents": 70000,
+          "size": "160cm",
+          "cents": 70000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289827384",
+          "qty": 1,
+          "orders": 1
+        },
+        {
+          "id": "standard",
+          "pass": true,
+          "trail": [
+            "Buy now",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Place test order"
+          ],
+          "actions": 5,
+          "expectedSize": "154cm",
+          "expectedCents": 50000,
+          "size": "154cm",
+          "cents": 50000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289630776",
+          "qty": 1,
+          "orders": 1
+        },
+        {
+          "id": "switchSize",
+          "pass": true,
+          "trail": [
+            "Choose 160cm",
+            "Choose 158cm",
+            "Buy now",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Place test order"
+          ],
+          "actions": 7,
+          "expectedSize": "158cm",
+          "expectedCents": 60000,
+          "size": "158cm",
+          "cents": 60000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289729080",
+          "qty": 1,
+          "orders": 1
+        },
+        {
+          "id": "pair",
+          "pass": true,
+          "trail": [
+            "Choose 158cm",
+            "Add a second board",
+            "Buy now",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Place test order"
+          ],
+          "actions": 7,
+          "expectedSize": "158cm",
+          "expectedCents": 120000,
+          "size": "158cm",
+          "cents": 120000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289729080",
+          "qty": 2,
+          "orders": 1
+        },
+        {
+          "id": "invalid",
+          "pass": true,
+          "trail": [
+            "Choose 158cm",
+            "Buy now",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Try invalid address"
+          ],
+          "actions": 6,
+          "expectedSize": "158cm",
+          "expectedCents": 60000,
+          "orders": 0
+        },
+        {
+          "id": "mobile",
+          "pass": true,
+          "trail": [
+            "Choose 158cm",
+            "Buy now",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Place test order"
+          ],
+          "actions": 6,
+          "expectedSize": "158cm",
+          "expectedCents": 60000,
+          "size": "158cm",
+          "cents": 60000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289729080",
+          "qty": 1,
+          "orders": 1
+        },
+        {
+          "id": "duplicate",
+          "pass": true,
+          "trail": [
+            "Choose 158cm",
+            "Buy now",
+            "Fill name",
+            "Fill street",
+            "Fill zip",
+            "Submit twice"
+          ],
+          "actions": 6,
+          "expectedSize": "158cm",
+          "expectedCents": 60000,
+          "size": "158cm",
+          "cents": 60000,
+          "merchandiseId": "gid://shopify/ProductVariant/41007289729080",
+          "qty": 1,
+          "orders": 1
+        }
+      ],
+      "stats": {
+        "passed": 8,
+        "total": 8,
+        "eligible": true,
+        "actions": 14
+      },
+      "costs": {
+        "target": 6,
+        "repeat": 3,
+        "standard": 5
+      }
+    }
+  },
+  "events": [
+    {
+      "ms": 3,
+      "message": "Starting isolated browser contexts"
+    },
+    {
+      "ms": 9865,
+      "message": "baseline · 8/8 checks · 28 actions"
+    },
+    {
+      "ms": 9865,
+      "message": "Requesting three designs from Nexus Auto"
+    },
+    {
+      "ms": 11791,
+      "message": "B · deepseek-v4p1-flash-1214-ultrafast"
+    },
+    {
+      "ms": 15423,
+      "message": "C · glm-5p3-flash"
+    },
+    {
+      "ms": 41685,
+      "message": "Unexpected non-whitespace character after JSON at position 237 (line 1 column 238)"
+    },
+    {
+      "ms": 127876,
+      "message": "A · Local stress-test fallback after JSON parse failure. No retry."
+    },
+    {
+      "ms": 127877,
+      "message": "Starting isolated browser contexts"
+    },
+    {
+      "ms": 128666,
+      "message": "Resuming with a verified baseline and saved proposals"
+    },
+    {
+      "ms": 130666,
+      "message": "A eliminated · Buy 158 cm · Requested 158cm at $600. The test order contains 154cm at $500."
+    },
+    {
+      "ms": 141731,
+      "message": "A · 2/8 checks · 12 actions"
+    },
+    {
+      "ms": 142866,
+      "message": "C · 8/8 checks · 16 actions"
+    },
+    {
+      "ms": 143071,
+      "message": "B · 8/8 checks · 20 actions"
+    },
+    {
+      "ms": 143071,
+      "message": "Recombining eligible designs · B + C"
+    },
+    {
+      "ms": 145486,
+      "message": "Verifying new design in fresh browser sessions"
+    },
+    {
+      "ms": 150227,
+      "message": "evolved · 8/8 checks · 14 actions"
+    },
+    {
+      "ms": 150228,
+      "message": "Verified winner · evolved"
+    }
+  ],
+  "recovery": {
+    "error": "Unexpected non-whitespace character after JSON at position 237 (line 1 column 238)",
+    "interrupted": "2026-12-21T00:54:59.851Z",
+    "retained": [
+      "baseline",
+      "B",
+      "C"
+    ],
+    "fallback": [
+      "A"
+    ],
+    "priorRequests": 3
+  },
+  "parents": [
+    "B",
+    "C"
+  ],
+  "inheritance": {
+    "picker": [
+      "B"
+    ],
+    "route": [
+      "C"
+    ],
+    "address": [
+      "B",
+      "C"
+    ],
+    "review": [
+      "C"
+    ],
+    "accent": [
+      "B",
+      "C"
+    ]
+  },
+  "winner": "evolved",
+  "replay": true,
+  "finished": "2026-12-21T00:56:48.363Z"
+}

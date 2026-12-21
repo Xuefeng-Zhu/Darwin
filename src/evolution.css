@@ -576,3 +576,73 @@
 .setup .stress p {
   margin: 4px 0 0;
 }
+.snow .preview {
+  aspect-ratio: 880/690;
+}
+.snow .preview iframe {
+  width: 880px;
+  height: 690px;
+}
+.snow .mini .preview {
+  aspect-ratio: auto;
+  height: 100%;
+}
+.snow .mini {
+  height: clamp(238px, 17.3vw, 325px);
+}
+.snow .rframe {
+  aspect-ratio: 880/690;
+}
+.snow .trio .rstep {
+  font-size: 15px;
+}
+.snow .ledger {
+  gap: 30px;
+}
+.snow .ledger div {
+  white-space: nowrap;
+}
+.snow .trunkTitle img {
+  object-fit: cover;
+}
+.snow .hero {
+  padding-top: 17px;
+}
+.snow nav {
+  margin-block: 14px;
+}
+.snow .splitter,
+.snow .merger {
+  height: 27px;
+}
+.snow .child {
+  min-height: 78px;
+}
+.snow .trunk {
+  padding-block: 10px;
+}
+.snow .branchFoot {
+  padding-block: 8px;
+}
+.snow .summary,
+.snow .logline {
+  padding-block: 10px;
+}
+.backHydrogen {
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 550;
+  text-decoration: none;
+}
+@media (max-width: 850px) {
+  .snow .mini {
+    height: clamp(224px, 64vw, 330px);
+  }
+  .snow .ledger {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .backHydrogen {
+    font-size: 12px;
+  }
+}

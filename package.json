@@ -11,10 +11,12 @@
     "build": "vite build",
     "test": "node --test test/*.test.mjs",
     "lab": "npm run build && npm start",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "verify:hydrogen": "node scripts/verify-hydrogen.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
+    "@shopify/hydrogen": "^2026.10.5",
     "cheerio": "^1.2.0",
     "ipaddr.js": "^2.5.0",
     "lucide-react": "^1.94.0",
