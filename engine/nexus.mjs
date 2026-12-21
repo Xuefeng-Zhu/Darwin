@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 if (existsSync('.env.local')) process.loadEnvFile('.env.local')
 export const hasKey = () => !!process.env.FIREWORKS_API_KEY
-export async function ask(prompt, session = randomUUID()) {
+export async function ask(prompt, session = randomUUID(), signal) {
   if (!hasKey()) throw Error('Nexus is not configured')
   const start = Date.now()
   const resp = await fetch('https://api.fireworks.ai/inference/v1/chat/completions', {
@@ -12,7 +12,9 @@ export async function ask(prompt, session = randomUUID()) {
       'Content-Type': 'application/json',
       'x-fireworks-session-id': session,
     },
-    signal: AbortSignal.timeout(80000),
+    signal: signal
+      ? AbortSignal.any([signal, AbortSignal.timeout(80000)])
+      : AbortSignal.timeout(80000),
     body: JSON.stringify({
       model: 'auto',
       messages: [{ role: 'user', content: prompt }],

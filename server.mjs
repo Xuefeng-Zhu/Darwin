@@ -1,6 +1,8 @@
+import { workspace } from './engine/live/api.mjs'
 import http from 'node:http'
 import {
   cpSync,
+  writeFileSync,
   existsSync,
   readFileSync,
   readdirSync,
@@ -15,7 +17,11 @@ import { placeTestOrder } from './engine/projects/hydrogen/ledger.mjs'
 import { mono } from './engine/projects/mono/index.mjs'
 import { snapshot, siteHTML, receipt, readSite } from './engine/projects/web/site.mjs'
 import { webProject, navigation } from './engine/projects/web/index.mjs'
-let importing = false
+import { discover, adaptiveProject } from './engine/projects/web/adaptive.mjs'
+let importing = false,
+  planning = false
+const planDir = '.data/plans'
+mkdirSync(planDir, { recursive: true })
 const { base, goals, presets, scenarios } = mono
 import { hasKey } from './engine/nexus.mjs'
 const port = Number(process.env.PORT || 4387)
@@ -41,9 +47,8 @@ for (const id of readdirSync(dir)) {
   }
 }
 history.sort((a, b) => b.started.localeCompare(a.started))
-let current = history.find((r) => r.project?.id === 'hydrogen')
-const limit = 3
-const left = () => Math.max(0, limit - history.filter((r) => r.mode === 'nexus').length)
+let current = history[0]
+const live = workspace(origin, () => importing || planning || current?.status === 'running')
 const types = {
   '.png': 'image/png',
   '.webp': 'image/webp',
@@ -69,6 +74,10 @@ export const server = http
     try {
       const url = new URL(req.url, origin),
         path = url.pathname
+      if (path === '/api/live' || path.startsWith('/api/live/'))
+        return await live.handle(req, res, path, send)
+      if (req.method === 'POST' && live.busy())
+        return send({ error: 'A live experiment is running.' }, 409)
       const view = /^\/(site|destination)\/([0-9a-f-]{36})(?:\/(L\d+))?$/.exec(path)
       if (view && req.method === 'GET') {
         const site = readSite(view[2])
@@ -110,6 +119,54 @@ export const server = http
           importing = false
         }
       }
+      if (req.method === 'POST' && ['/api/discover', '/api/launch'].includes(path)) {
+        if (req.headers.origin !== origin || req.headers['x-darwin'] !== 'run')
+          return send({ error: 'Use the local app' }, 403)
+        if (!hasKey()) return send({ error: 'Nexus is not configured' }, 403)
+        let body = ''
+        req.setEncoding('utf8')
+        for await (const part of req) {
+          body += part
+          if (body.length > 4096) return send({ error: 'Request too large' }, 413)
+        }
+        if (planning || current?.status === 'running')
+          return send({ error: 'An experiment is already in progress.' }, 409)
+        try {
+          const { siteId, goal, planId, ids } = JSON.parse(body)
+          if (path === '/api/discover') {
+            if (typeof siteId !== 'string') throw Error()
+            const site = readSite(siteId)
+            planning = true
+            try {
+              const plan = await discover(site, goal)
+              writeFileSync(planDir + '/' + plan.id + '.json', JSON.stringify(plan), {
+                flag: 'wx',
+                mode: 0o600,
+              })
+              return send(plan)
+            } catch (e) {
+              return send(
+                { error: e.code ? 'Cannot save this plan. Check local storage.' : e.message },
+                422,
+              )
+            } finally {
+              planning = false
+            }
+          }
+          if (typeof planId !== 'string' || !/^[a-f0-9-]{36}$/.test(planId)) throw Error()
+          const plan = JSON.parse(readFileSync(planDir + '/' + planId + '.json', 'utf8'))
+          const project = adaptiveProject(readSite(plan.siteId), plan, ids)
+          current = newRun('nexus', 'balanced', project)
+          history.unshift(current)
+          void run(current, origin).catch(() => console.error('Unable to persist this experiment'))
+          return send(current, 202)
+        } catch {
+          return send(
+            { error: 'Invalid selection or missing snapshot. Discover tests again.' },
+            400,
+          )
+        }
+      }
       if (req.method === 'POST' && path === '/api/run') {
         if (req.headers.origin !== origin || req.headers['x-darwin'] !== 'run')
           return send({ error: 'Use the local app' }, 403)
@@ -126,10 +183,9 @@ export const server = http
         }
         if (!['offline', 'nexus'].includes(mode) || !Object.hasOwn(project.goals, goal))
           return send({ error: 'Invalid experiment' }, 400)
-        if (current?.status === 'running')
+        if (planning || current?.status === 'running')
           return send({ error: 'An experiment is already running' }, 409)
-        if (mode === 'nexus' && (!hasKey() || !left()))
-          return send({ error: 'Nexus is unavailable or run limit reached' }, 403)
+        if (mode === 'nexus' && !hasKey()) return send({ error: 'Nexus is not configured' }, 403)
         current = newRun(mode, goal, project)
         history.unshift(current)
         void run(current, origin).catch((err) => console.error(err.message))
@@ -145,11 +201,11 @@ export const server = http
           goals,
           scenarios,
           nexus: hasKey(),
-          remaining: left(),
           current,
           history: history.map(({ id, started, mode, status, winner, goal, project }) => ({
             title: project?.title || 'Mono checkout',
             projectId: project?.id || mono.id,
+            objective: project?.plan?.tasks.map((t) => t.intent).join(' · '),
             id,
             started,
             mode,

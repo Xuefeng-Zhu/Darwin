@@ -1,0 +1,14 @@
+[
+  {
+    "prompt": "Write a compact, high quality, pure JavaScript ES module for Darwin's goal-driven website test discovery. No imports, I/O, markdown, external dependencies or code execution. Generate code only. Exports:\n1. shortlist(links,goal,limit=80) returns a deterministic subset of visible links to show an LLM, retaining relevance, deep links and page coverage. Input links are an array of {id:'L123',name:'Developer Guide',url:'https://...',y:1520}. Normalize Unicode, handle English and Chinese goal keywords, rank meaningful term overlap over generic terms, break ties with deeper links. Do not mutate inputs. No hardcoded brand, site, goal, link name or ID.\n2. freezePlan(links,goal,content) parses the LLM response as strict JSON (tolerate one wrapping markdown code fence) schema {tasks:[{id:'L123',intent:'verb phrase in goal language'}]}. Reject an empty or >4 task response, unknown link IDs, duplicate destinations/IDs, missing fields, overlong (>140 character) intents and malformed data. Do not trust name, URL, tests or other fields from LLM. Return deep-frozen {goal, tasks:[{id,intent,name,url}]} populated from links only except intent. Throw clear short English errors on bad inputs. Keep code under 90 lines. This module is used on the server to validate model output before running an independent browser test.",
+    "model": "glm-5p3",
+    "tokens": 1418,
+    "ms": 4895
+  },
+  {
+    "prompt": "Write only a pure JS ES module, no markdown, dependencies, I/O or eval. Implement validateBatch(content,paths,parents=null). Strict JSON.parse after optional wrapper code fences, expects {designs:[{layout,tone,links,reason}]}. Return a new array of {design:{layout,tone,links},reason} with no extra fields. For initial proposals require exactly three designs, mutually distinct by layout + ordered links regardless of tone. If parents provided (object keyed by candidate ID containing {design:{layout,tone,links}}), require only one design with layout and tone each inherited from some eligible parent and each link from union of parent links. Always validate layout is one of bar menu dock, tone is ink teal violet ocean, links a nonempty array of distinct string IDs subset of paths, reason a nonempty string at most 300 chars. Throw static errors on any failure. No site-specific assumptions. Keep code under 45 lines, readable.",
+    "model": "deepseek-v4p1-flash-1214-ultrafast",
+    "tokens": 4848,
+    "ms": 4481
+  }
+]

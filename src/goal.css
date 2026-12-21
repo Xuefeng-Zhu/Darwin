@@ -1,0 +1,244 @@
+.goalLab {
+  width: min(100%, 780px);
+  margin: clamp(28px, 6vh, 72px) auto 50px;
+  padding: 0 5px;
+}
+.gtitle h1 {
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+}
+.gtitle p,
+.planTitle p {
+  color: var(--muted);
+  margin-top: 10px;
+  line-height: 1.5;
+}
+.composer {
+  background: white;
+  border: 1px solid var(--stroke);
+  margin: 24px 0 10px;
+  border-radius: 16px;
+  padding: clamp(16px, 3vw, 26px);
+  box-shadow: 0 5px 20px #22284408;
+}
+.modebar {
+  display: inline-flex;
+  background: #f1f2f6;
+  border-radius: 9px;
+  padding: 4px;
+  gap: 3px;
+}
+.modebar button {
+  padding: 6px 12px;
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.modebar button[aria-pressed='true'] {
+  background: white;
+  color: var(--blue);
+  box-shadow: 0 1px 4px #09194520;
+  border-radius: 6px;
+}
+.gfield {
+  display: block;
+  font-size: 14px;
+  font-weight: 550;
+  margin-top: 20px;
+}
+.gfield div,
+.gfield textarea {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #caccd5;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-top: 7px;
+  font:
+    400 16px/1.5 'Geist Variable',
+    sans-serif;
+  color: var(--ink);
+  width: 100%;
+}
+.gfield textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+.gfield svg {
+  color: var(--muted);
+}
+.gfield input {
+  font: inherit;
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  padding: 0;
+}
+.gfield div:focus-within,
+.gfield textarea:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+.gcontrols,
+.gcontrols span,
+.recentTitle,
+.recentRun,
+.destinations label,
+.locked summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.gcontrols,
+.recentTitle {
+  justify-content: space-between;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+.gcontrols span,
+.recentTitle button,
+.gcontrols > button:not(.action) {
+  font-size: 14px;
+  color: var(--muted);
+}
+.gcontrols span button,
+.ghelp button,
+.ghelp a {
+  color: var(--blue);
+  gap: 3px;
+}
+.gcontrols .action {
+  height: auto;
+  min-height: 44px;
+  white-space: normal;
+  padding: 10px 18px;
+}
+.ghelp,
+.recentRun small,
+.destinations small,
+.callList {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.ghelp button {
+  margin-left: 10px;
+}
+.composer .ghelp {
+  margin-top: 14px;
+}
+.recentTitle {
+  margin: 36px 0 12px;
+}
+.recentTitle h2 {
+  font-size: 19px;
+  letter-spacing: -0.5px;
+}
+.recentRun {
+  padding: 13px 0;
+  width: 100%;
+  justify-content: flex-start;
+  font-size: 15px;
+  text-align: left;
+  border-top: 1px solid var(--stroke);
+}
+.recentRun span {
+  flex: 1;
+  min-width: 0;
+}
+.recentRun span small {
+  display: block;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.recentRun + .ghelp {
+  margin-top: 18px;
+}
+.destinations {
+  margin-top: 15px;
+}
+.destinations label {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--stroke);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.destinations input {
+  height: 18px;
+  width: 18px;
+  accent-color: var(--blue);
+  flex-shrink: 0;
+}
+.destinations small {
+  display: block;
+  margin-top: 3px;
+}
+.locked {
+  margin: 12px 0;
+  font-size: 14px;
+}
+.locked svg {
+  flex-shrink: 0;
+}
+.locked .smallbtn {
+  margin: 12px 10px 0 0;
+}
+.callList {
+  display: grid;
+  margin-top: 8px;
+}
+.web .hero p,
+.planTitle p {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 650px) {
+  .gcontrols .action {
+    width: 100%;
+  }
+  .recentRun > small {
+    display: none;
+  }
+  .goalLab {
+    width: 94%;
+  }
+  .modebar button {
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+  .top .bar .newGoal {
+    display: flex;
+    font-size: 13px;
+    padding: 0 8px;
+    margin-left: auto;
+  }
+  .goalHome .connection {
+    display: none;
+  }
+}
+.connection {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.waiting {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.goalHome .history small {
+  overflow-wrap: anywhere;
+}
+.lineage {
+  font-size: 14px;
+  line-height: 1.55;
+  margin-top: 18px;
+  overflow-wrap: anywhere;
+}
+.lineage p {
+  color: var(--muted);
+  margin-top: 3px;
+}

@@ -1,0 +1,648 @@
+.checkout {
+  --good: #087453;
+  --bad: #be3231;
+  --wire: #bdcceb;
+  background: #f7f8fc;
+  min-height: 100vh;
+}
+.checkout .frame {
+  width: min(94%, 1460px);
+}
+.checkout .hero {
+  padding: 22px 0 0;
+}
+.checkout .hero h1 {
+  font-size: clamp(30px, 2.2vw, 40px);
+}
+.checkout nav {
+  margin: 19px auto 21px;
+  width: 83%;
+}
+.evolution {
+  --gap: 18px;
+}
+.trunk,
+.trunkTitle,
+.rule,
+.baseStats,
+.branchTitle,
+.branchTitle span,
+.counts,
+.loss,
+.loss span,
+.child,
+.childStats,
+.dna,
+.dna span,
+.diagnosis > span,
+.loadingpane {
+  display: flex;
+  align-items: center;
+}
+.trunk,
+.child {
+  background: #fff;
+  border: 1px solid #d9deeb;
+  border-radius: 14px;
+  gap: 20px;
+  padding: 12px 20px;
+  box-shadow: 0 2px 5px #24376305;
+}
+.trunkTitle {
+  text-align: left;
+  gap: 13px;
+  font-size: 17px;
+}
+.trunkTitle img {
+  width: 51px;
+  height: 51px;
+  object-fit: cover;
+  border-radius: 9px;
+}
+.trunkTitle small,
+.inherited small {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+}
+.rule {
+  margin: auto;
+  gap: 7px;
+  color: #283249;
+  font-size: 16px;
+}
+.rule span,
+.baseStats small,
+.baseStats span {
+  color: #646f85;
+}
+.rule b {
+  color: #172033;
+}
+.baseStats {
+  gap: 14px;
+  font-size: 16px;
+}
+.baseStats small,
+.baseStats span {
+  font-size: 14px;
+}
+.branches,
+.merger,
+.splitter {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.splitter,
+.merger {
+  height: 35px;
+  position: relative;
+}
+.splitter span,
+.merger i {
+  position: relative;
+}
+.splitter span:before,
+.merger i:before {
+  content: '';
+  position: absolute;
+  width: 1.5px;
+  background: var(--wire);
+  bottom: 0;
+  left: 50%;
+  height: 52%;
+}
+.splitter span:nth-child(2):before,
+.merger i:nth-child(2):before {
+  height: 100%;
+}
+.splitter span:first-child:after,
+.merger i:first-child:after,
+.splitter span:last-child:after,
+.merger i:last-child:after {
+  content: '';
+  position: absolute;
+  border-top: 2px solid var(--wire);
+  width: calc(100% + var(--gap));
+  top: 46%;
+  left: 50%;
+}
+.splitter span:last-child:after,
+.merger i:last-child:after {
+  left: auto;
+  right: 50%;
+}
+.merger {
+  transform: rotateX(180deg);
+}
+.merger i.linked {
+  --wire: #4162ef;
+}
+.merger i.cut:before,
+.merger i.cut:after {
+  display: none;
+}
+.merger i.cut svg {
+  position: absolute;
+  bottom: 6px;
+  left: calc(50% - 10px);
+  color: var(--bad);
+  background: #ffe4e1;
+  border-radius: 99px;
+  padding: 3px;
+  width: 21px;
+  height: 21px;
+}
+.branch {
+  border: 1px solid #d1d9eb;
+  border-radius: 14px;
+  box-shadow: 0 3px 7px #1c283509;
+}
+.branch.out {
+  border-color: #eda7a5;
+}
+.branch.in {
+  border-color: #8ecfb9;
+}
+.branch.testing {
+  border-color: #92aaf9;
+}
+.branchTitle {
+  padding: 11px 15px;
+  gap: 10px;
+  font-weight: 660;
+  justify-content: flex-start;
+  font-size: 18px;
+  width: 100%;
+}
+.branchTitle > b,
+.geneIcon {
+  background: #eaf0ff;
+  color: #2148bf;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+}
+.branchTitle > svg {
+  color: #778097;
+}
+.branchTitle span,
+.diagnosis > span {
+  gap: 4px;
+  border-radius: 99px;
+  padding: 5px 11px;
+  margin-left: auto;
+  font-size: 14px;
+  background: #f0f2f6;
+  color: #606a80;
+  font-weight: 600;
+}
+.out .branchTitle span,
+.diagnosis > span {
+  background: #ffebe8;
+  color: var(--bad);
+}
+.in .branchTitle span {
+  background: #e1f7ef;
+  color: var(--good);
+}
+.testing .branchTitle span {
+  background: #eaf1ff;
+  color: #1544de;
+}
+.mini {
+  height: clamp(207px, 15vw, 276px);
+  overflow: hidden;
+  border-block: 1px solid #eaecf2;
+  position: relative;
+  background: white;
+}
+.mini .preview {
+  width: 100%;
+  pointer-events: none;
+}
+.mini > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.mini > small {
+  position: absolute;
+  bottom: 6px;
+  left: 12px;
+  right: 12px;
+  background: #132343ed;
+  color: white;
+  line-height: 30px;
+  text-align: center;
+  border-radius: 6px;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.loadingpane {
+  gap: 10px;
+  justify-content: center;
+  height: 100%;
+  color: #526282;
+}
+.branchFoot {
+  padding: 11px 17px 10px;
+}
+.counts {
+  justify-content: space-between;
+  color: #606b80;
+  font-size: 15px;
+}
+.counts strong {
+  font-size: 23px;
+  color: #142039;
+  letter-spacing: -0.6px;
+}
+.counts small {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.segments {
+  display: flex;
+  gap: 5px;
+  margin: 7px 0 5px;
+}
+.segments i {
+  height: 5px;
+  flex: 1;
+  border-radius: 6px;
+  background: #e5e9f2;
+}
+.segments .yes {
+  background: #18ac7c;
+}
+.segments .no {
+  background: #e14945;
+}
+.segments .pending {
+  background: #3d5aff;
+}
+.loss,
+.features {
+  min-height: 33px;
+  line-height: 1.4;
+  font-size: 15px;
+}
+.features {
+  display: flex;
+  align-items: center;
+  color: #545e71;
+}
+.loss {
+  color: var(--bad);
+  font-weight: 630;
+  width: 100%;
+  justify-content: flex-start;
+  gap: 7px;
+}
+.loss span {
+  margin-left: auto;
+  gap: 3px;
+}
+.geneIcon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+.child {
+  min-height: 87px;
+}
+.child.verified {
+  border-color: #abc0ff;
+}
+.inherited strong {
+  font-size: 18px;
+}
+.dna {
+  gap: 13px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  font-size: 14px;
+  color: #344362;
+}
+.dna span {
+  gap: 5px;
+}
+.dna b {
+  background: #edf2ff;
+  color: #2148bf;
+  font-size: 12px;
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+.childStats {
+  margin-left: auto;
+  gap: 14px;
+}
+.childStats b {
+  font-size: 21px;
+  letter-spacing: -0.5px;
+}
+.verified .childStats span {
+  color: var(--good);
+}
+.checkout .summary,
+.checkout .logline {
+  margin-top: 13px;
+}
+.checkout .logline {
+  min-height: 68px;
+}
+.checkout .summary {
+  background: #e7edff;
+  border-color: #bbcaff;
+}
+.checkout .wide:has(.replay) {
+  width: min(96vw, 1540px);
+}
+.duo.trio {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.trio .rstep {
+  font-size: 16px;
+}
+.trio .rstep.red {
+  background: #fff0ed;
+  color: var(--bad);
+}
+.trio .rstep.green {
+  background: #e9f8f1;
+  color: var(--good);
+}
+.trio .rlabel {
+  font-size: 18px;
+}
+.trio .rlabel b {
+  font-size: 15px;
+}
+.checkout .wide:has(.failure) {
+  width: min(96%, 1130px);
+}
+.failure {
+  display: grid;
+  grid-template-columns: 46% 54%;
+  align-items: center;
+}
+.failure .proof {
+  margin: 0;
+  border: none;
+  border-left: 1px solid var(--stroke);
+  border-radius: 0;
+  width: 100%;
+  max-height: 64vh;
+  object-fit: contain;
+}
+.diagnosis {
+  padding: 33px;
+}
+.diagnosis > span {
+  width: fit-content;
+  margin: 0;
+  font-weight: 610;
+}
+.diagnosis h3 {
+  font-size: 28px;
+  letter-spacing: -1px;
+  margin: 15px 0 10px;
+}
+.diagnosis p {
+  color: #45516b;
+  font-size: 18px;
+  line-height: 1.55;
+}
+.ledger {
+  margin: 25px 0;
+  display: flex;
+  gap: 55px;
+}
+.ledger div {
+  color: #535c6f;
+}
+.ledger b {
+  display: block;
+  color: #18202e;
+  font-size: 30px;
+  margin-top: 3px;
+  letter-spacing: -0.9px;
+}
+.ledger .red {
+  color: var(--bad);
+}
+@media (max-width: 1080px) {
+  .rule span,
+  .baseStats small {
+    display: none;
+  }
+  .trunk {
+    gap: 8px;
+  }
+  .dna {
+    gap: 5px;
+  }
+  .branchTitle {
+    font-size: 16px;
+    gap: 5px;
+    padding-inline: 10px;
+  }
+  .branchTitle span {
+    font-size: 12px;
+    padding: 4px 7px;
+  }
+  .branchFoot {
+    padding-inline: 11px;
+  }
+  .loss,
+  .features {
+    font-size: 13px;
+  }
+  .rule,
+  .baseStats {
+    font-size: 14px;
+  }
+  .childStats {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 850px) {
+  .checkout .bar .title,
+  .bar .addSite svg,
+  .baseStats span,
+  .checkout .bar .connection i {
+    display: none;
+  }
+  .checkout .bar .connection {
+    font-size: 11px;
+    margin-right: 0;
+  }
+  .bar .addSite {
+    padding: 0 6px;
+    font-size: 12px;
+  }
+  .branches,
+  .failure,
+  .checkout .replay .duo.trio {
+    grid-template-columns: 1fr;
+  }
+  .merger,
+  .splitter {
+    display: none;
+  }
+  .branches {
+    margin: 15px 0;
+    gap: 14px;
+  }
+  .trunk,
+  .child {
+    flex-wrap: wrap;
+    padding: 13px;
+  }
+  .rule {
+    margin: 5px 0;
+  }
+  .childStats {
+    margin: 0;
+    justify-content: flex-start;
+  }
+  .mini {
+    height: 240px;
+  }
+  .trunkTitle {
+    font-size: 16px;
+  }
+  .checkout nav {
+    width: 100%;
+    gap: 4px;
+  }
+  .child {
+    gap: 9px;
+  }
+  .bar .addSite {
+    margin-left: auto;
+  }
+  .bar .connection {
+    margin-left: 0;
+  }
+  .diagnosis {
+    padding: 20px;
+  }
+  .checkout .replay .trio .rframe {
+    max-height: 32dvh;
+  }
+  .branchTitle {
+    padding: 9px 14px;
+  }
+  .checkout .summary {
+    gap: 10px;
+  }
+  .checkout .summaryActions {
+    margin: 0;
+  }
+  .ledger {
+    gap: 20px;
+  }
+  .checkout .bar {
+    gap: 6px;
+  }
+  .checkout .bar strong {
+    font-size: 18px;
+  }
+  .checkout .bar img {
+    width: 24px;
+  }
+  .checkout .bar .smallbtn {
+    font-size: 12px;
+    padding: 0 7px;
+    gap: 4px;
+  }
+}
+.stress {
+  padding: 14px 16px;
+  background: #f1f5ff;
+  border-radius: 9px;
+  color: #22396c;
+}
+.setup .stress p {
+  margin: 4px 0 0;
+}
+.snow .preview {
+  aspect-ratio: 880/690;
+}
+.snow .preview iframe {
+  width: 880px;
+  height: 690px;
+}
+.snow .mini .preview {
+  aspect-ratio: auto;
+  height: 100%;
+}
+.snow .mini {
+  height: clamp(238px, 17.3vw, 325px);
+}
+.snow .rframe {
+  aspect-ratio: 880/690;
+}
+.snow .trio .rstep {
+  font-size: 15px;
+}
+.snow .ledger {
+  gap: 30px;
+}
+.snow .ledger div {
+  white-space: nowrap;
+}
+.snow .trunkTitle img {
+  object-fit: cover;
+}
+.snow .hero {
+  padding-top: 17px;
+}
+.snow nav {
+  margin-block: 14px;
+}
+.snow .splitter,
+.snow .merger {
+  height: 27px;
+}
+.snow .child {
+  min-height: 78px;
+}
+.snow .trunk {
+  padding-block: 10px;
+}
+.snow .branchFoot {
+  padding-block: 8px;
+}
+.snow .summary,
+.snow .logline {
+  padding-block: 10px;
+}
+.backHydrogen {
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 550;
+  text-decoration: none;
+}
+@media (max-width: 850px) {
+  .snow .mini {
+    height: clamp(224px, 64vw, 330px);
+  }
+  .snow .ledger {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .backHydrogen {
+    font-size: 12px;
+  }
+}

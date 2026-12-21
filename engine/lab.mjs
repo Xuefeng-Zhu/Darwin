@@ -53,6 +53,9 @@ export async function run(exp, origin) {
             row.progress = progress
           },
         )
+        if (result.retried)
+          record(id + ' · ' + scenarios[key] + ' · Fresh browser retry after timeout')
+        if (id !== 'baseline' && project.guard) project.guard(result, exp.rows.baseline.costs)
         row.checks.push(result)
         if (!result.pass && !row.rejected) {
           row.rejected = { check: key, issue: result.issue }
@@ -93,6 +96,7 @@ export async function run(exp, origin) {
         throw Error(
           'Baseline did not pass the full suite. Inspect its evidence before running candidates.',
         )
+      project.prepare?.(exp.rows.baseline.costs)
       exp.phase = 1
       record(
         live
@@ -167,7 +171,11 @@ export async function run(exp, origin) {
       exp.inheritance = traits
     }
     exp.phase = 4
-    record('Verifying new design in fresh browser sessions')
+    record(
+      exp.rows.evolved.repeatOf
+        ? 'Rechecking unchanged ' + exp.rows.evolved.repeatOf + ' in fresh browser sessions'
+        : 'Verifying new design in fresh browser sessions',
+    )
     await test('evolved')
     exp.winner = select(
       Object.fromEntries(Object.entries(exp.rows).map(([id, r]) => [id, r.checks])),

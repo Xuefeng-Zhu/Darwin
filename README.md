@@ -1,4 +1,61 @@
-# Darwin · Which UI changes should we ship?
+# Darwin · Website experiments
+
+Darwin runs one visitor goal on public pages. It looks for a working route, checks the original page for evidence, then tries alternative arrangements of the site's existing controls in temporary browser sessions. The site owner receives measurements and implementation instructions. Darwin never deploys a design.
+
+[Open the interactive workspace](https://darwin-nexus-lab.vercel.app/) · [Bookstore replay](https://darwin-nexus-lab.vercel.app/?experiment=18f7b079-2847-40ff-88a9-19600f818f58) · [Django exclusions](https://darwin-nexus-lab.vercel.app/?experiment=60bd5a46-fee6-48d8-9099-8c2a5f07cef7)
+
+![Darwin comparing the original bookstore and variant C on the local runner](docs/workspace.jpg)
+
+## Should a bookstore move a category or make it easier to read?
+
+Our visitor wanted an in-stock science fiction book under £40. Darwin opened the product page for *The Project* and verified £10.65 and 15 available copies. Nexus Auto handled 12 model calls. DeepSeek proposed the designs, and GLM helped explore an alternate route. The browser completed 30 trials. A larger label with more breathing room scored 78.71, narrowly ahead of the evolved design at 78.66 and the original at 78.25. Action counts stayed at two on desktop and four on mobile. Treat that result as a hypothesis to test with readers.
+
+The [public evidence packs](hosted/public/experiments) also include an earlier Django run where all three candidates were excluded. Check scores recalculates the decisions from saved data in your browser. Replay, the model log and ZIP exports work online. Fresh public URL experiments, Try it and live rechecks run on your machine with Playwright. Open locally passes the URL and goal to that runner for your review. The Vercel deployment contains no API key. Use `npm run build:public` to produce the hosted version. Earlier [checkout](https://darwin-nexus-lab.vercel.app/?legacy) and [Python.org](https://darwin-nexus-lab.vercel.app/?case=python) examples remain accessible.
+
+I used Codex during development and asked Nexus Auto to draft the [scoring function](engine/live/score.mjs). The [development record](scripts/workspace-development.json) and [tests](test/live.test.mjs) document how the model was used and how regressions are checked.
+
+## Start on your computer
+
+Use Node 22.14 or newer and npm. Run the following from this directory.
+
+```sh
+npm ci
+npm run lab
+```
+
+Darwin uses the installed Chrome on macOS or Linux when detected. Otherwise run `npx playwright install chromium` before starting. For new experiments, put a dedicated Fireworks key in the private, ignored file `.env.local` as `FIREWORKS_API_KEY=your_key` and restart. Never put the key in a URL, goal or client code. A new copy contains no credentials. The server listens on [127.0.0.1:4387](http://127.0.0.1:4387/). To choose a different port, use `PORT=4388 npm run lab`.
+
+## Run and inspect
+
+1. Enter a full public URL and a concrete visitor goal at `/` or `/?new`. For example, open [Books to Scrape](https://books.toscrape.com/) and ask for an in-stock science fiction book below £40 with its price and availability verified on the product page. Alternatively start at [Django documentation](https://docs.djangoproject.com/en/stable/) and ask for the pip command to install an official release.
+2. **Start experiment** uses Nexus Auto to define conditions, select browser actions and evaluate original text in a separate request. The server checks that quotations occur on the original page. A second route is attempted where possible. The verified path with fewer recorded actions supplies the baseline. The original and candidate scores use that same path. Navigation, scrolls and the original destination are visible under **Goal evidence**.
+3. The designer receives control descriptions, permitted changes and observed metrics. Only changes from a fixed instruction set can run. These include rearranging an eligible list, outlining or enlarging a control, changing spacing, opening a disclosure and clarifying a short label. The original URL and observed options must remain intact. To discard changes, open Original in a fresh session. The user can stop a run at any time.
+4. **Overview** records success and median measurements by viewport, disqualifications, model hypotheses, source quotations and the score calculation. **Replay** shows matching rounds side by side in frame order. **Try it** opens a new live session and permits only the verified action sequence and values. Use the arrows to reach controls outside the viewport. No manual attempt changes any scores. An idle preview expires after two minutes.
+5. **Retest** reopens the site with saved checks and version rules. **Verify current site** replays the task only on today's unmodified site. Both work without inference. **Evolve again** starts new planning and uses earlier observations where available. Each gets a new local record. A changed control, redirect or fact can invalidate a saved route. Start a new experiment to investigate that new state.
+6. **Export** downloads Readme.txt, report.json, the captured JPEG frames and test.json. Import test.json from the home page and inspect the steps before choosing **Verify current site**. This accepts saved checks and resolves them against live controls. It does not load previous scores or execute code from the file. Portable checks require a consistent host and verified evidence. A fresh experiment uses the prefilled URL and goal. A URL alone does not supply the original source code, so the handoff describes implementation and acceptance checks rather than a mergeable patch.
+
+## How to interpret the results
+
+Each candidate and the original receive three independent browser visits at 1280×800 and three at 390×844. The first four versions alternate across rounds. If two or more distinct candidates qualify, Nexus can recombine their tested changes and Darwin measures that child separately. Five versions give 30 scored visits. An exact repeat cannot become a new winner. A tie keeps the original.
+
+The success rate cannot fall on either viewport. Control regressions disqualify a candidate. On a comparable interruption one new visit can replace the invalid sample. Missing trials or a baseline with no success on either required device prevent a recommendation. Measurements of an unsuccessful task remain in the report. A separate filter probe exercises another native selection or checkbox state and restores the initial state where supported. A missing alternate setting is disclosed.
+
+Desktop and mobile count equally. Success contributes 40 points times the pass fraction. Actions and browser time contribute 20 and 15 times the respective original median divided by the sum of that median and the candidate median. Successful trials supply the medians. Browser time counts the actions and their waits, excluding initial page setup, inference, screenshot capture and auxiliary probes. The final 25 points estimate discoverability from initial visibility, path length and scrolling (15), plus text size, target height and overflow (10). Three observations per device are sensitive to timing noise. These scripted scores cannot establish human preference, conversion lift or overall site quality.
+
+## Scope and data
+
+- Use public anonymous sites where you may run repeated visits. The browser uses fresh contexts, read-only navigation, public GET searches, selected native filters and disclosures. It blocks non-GET requests, private destinations, risky controls, cross-origin document navigation after the initial resolution, popups and downloads. Public assets can use other origins. No general-purpose tool can infer the server-side effects of every GET. Do not target state-changing links.
+- The task must be verifiable at one destination. Sign-in, payment, cart changes, captchas, complex custom widgets and apps requiring unsupported requests can block verification. A single discovered route can also fail on a different mobile layout. The checker can miss context or misunderstand a goal. Review the quotations and frames before implementation.
+- Local history and screenshots live in `.data/workspace/`. Keep this directory private. Review exports before sharing. The server sends the goal, selected public text and controls, and relevant measurements to Nexus. Images and the model credential stay on the local side of the workspace UI. Do not include sensitive data. Each manually started experiment is limited to seven main control decisions per path, 32 actions per measured trial, 32 model calls and 18 minutes. No daily count is imposed by the app. Fireworks usage and service limits apply.
+- Run `npm test` for offline tests and `npm run build` to rebuild. Run `node scripts/verify-workspace.mjs` after a completed local experiment to check stored JPEG files, measured scores, recombination and verdicts. This audit uses no external service.
+
+---
+
+# Earlier examples and saved snapshots
+
+Open [earlier demos](http://127.0.0.1:4387/?legacy) or [the checkout setup](http://127.0.0.1:4387/?legacy&new) for the previous tools. The rest of this document covers those earlier modes only. Their snapshot receipts, usage limits and checkout scores are separate from Website experiments.
+
+## Previous checkout and snapshot experiments
 
 Darwin helps product engineers compare interface changes in a browser. Give it a task, define what a correct result looks like, and test competing designs. Darwin rejects broken flows, combines changes from passing designs, then retests the new version before recommending an export.
 
@@ -26,7 +83,7 @@ npm ci
 npm run lab
 ```
 
-Open [the lab](http://127.0.0.1:4387/). The local server binds only to 127.0.0.1. No key is needed to explore the recorded run, retry the local presets, or verify the measurements. Use a different port with `PORT=4388 npm run lab`. Keep demo data fictional. No real payment service is involved.
+Open [the lab](http://127.0.0.1:4387/?legacy). The local server binds only to 127.0.0.1. No key is needed to explore the recorded run, retry the local presets, or verify the measurements. Use a different port with `PORT=4388 npm run lab`. Keep demo data fictional. No real payment service is involved.
 
 ## Quick walkthrough
 

@@ -1,3 +1,4 @@
+import { GoalLab, LockedPlan, launch } from './GoalLab.jsx'
 import Replay from './Replay.jsx'
 import React, { useEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -26,7 +27,11 @@ const ids = ['baseline', 'A', 'B', 'C', 'evolved']
 const Context = React.createContext(null)
 function useProject() {
   const project = React.useContext(Context)
-  const labels = { baseline: 'Baseline', ...project.labels, evolved: 'Evolved' }
+  const labels = {
+    baseline: 'Baseline',
+    ...project.labels,
+    evolved: project.labels.evolved || 'Evolved',
+  }
   const desc = (id) => (id.length === 1 ? id + ' · ' + labels[id] : labels[id])
   const web = !!project.sourceUrl
   const source = (design, guest = false) =>
@@ -147,6 +152,17 @@ function Preview({ id, spec }) {
 }
 function Candidate({ id, spec, row, open, exp }) {
   const { labels, desc, total, scenarios } = useProject()
+  if (exp?.project?.plan && !row)
+    return (
+      <article>
+        <div className="cardtop">
+          <b className="letter">{id}</b>Awaiting proposal
+        </div>
+        <div className="preview waiting">
+          {exp.status === 'running' ? 'Measuring before design…' : 'No design generated'}
+        </div>
+      </article>
+    )
   const check = row?.checks?.at(-1),
     running = !!row?.testing
   return (
@@ -178,7 +194,12 @@ function Candidate({ id, spec, row, open, exp }) {
         ) : (
           <>
             <span>
-              Actions <b>{row?.stats?.actions ?? '—'}</b>
+              Actions{' '}
+              <b>
+                {exp?.project?.plan && row?.stats && !row.stats.eligible
+                  ? 'N/A'
+                  : (row?.stats?.actions ?? '—')}
+              </b>
             </span>
             <span>
               Checks <b>{row?.stats ? row.stats.passed + '/' + total : '—'}</b>
@@ -279,7 +300,8 @@ function Results({ data, exp, show }) {
                           onClick={() => show({ type: 'proof', id, check })}
                         >
                           {check.pass ? <Check size={16} /> : <X size={16} />}
-                          {paths.includes(key) && check.actions}
+                          {paths.includes(key) &&
+                            (check.pass || !data.plan ? check.actions : 'Failed')}
                         </button>
                       ) : row?.testing === key ? (
                         <LoaderCircle className="spin" size={15} />
@@ -295,7 +317,9 @@ function Results({ data, exp, show }) {
               <td>{web ? 'Navigation actions' : 'Purchase actions'}</td>
               {ids.map((id) => (
                 <td className={exp?.winner === id ? 'win' : ''} key={id}>
-                  {exp?.rows[id]?.stats?.actions ?? '—'}
+                  {data.plan && exp?.rows[id]?.stats && !exp.rows[id].stats.eligible
+                    ? 'N/A'
+                    : (exp?.rows[id]?.stats?.actions ?? '—')}
                 </td>
               ))}
             </tr>
@@ -440,7 +464,11 @@ function App() {
     [goal, setGoal] = useState('balanced'),
     [sending, send] = useState(false)
   const [fresh, setFresh] = useState(new URLSearchParams(location.search).has('new'))
-  const [importing, setImporting] = useState(false)
+  const [home, setHome] = useState(
+    !new URLSearchParams(location.search).has('new') &&
+      !new URLSearchParams(location.search).has('run'),
+  )
+  const [manual, setManual] = useState(false)
   const [address, setAddress] = useState(''),
     [reading, setReading] = useState(false),
     [targets, setTargets] = useState([]),
@@ -472,9 +500,16 @@ function App() {
     const next = await res.json()
     setData(next)
     setError('')
+    return next
   }
   useEffect(() => {
-    load().catch((e) => setError(e.message))
+    const runId = new URLSearchParams(location.search).get('run')
+    load()
+      .then(async (next) => {
+        if (!runId && next.current?.status === 'running') setHome(false)
+        if (runId && next.current?.id !== runId) await openRun({ id: runId }, next)
+      })
+      .catch((e) => setError(e.message))
   }, [])
   const busy = data?.current?.status === 'running'
   useEffect(() => {
@@ -482,6 +517,47 @@ function App() {
     const t = setInterval(() => load().catch((e) => setError(e.message)), 550)
     return () => clearInterval(t)
   }, [busy])
+  const landing = home && !busy && !archived
+  async function openRun(h, next = data) {
+    try {
+      const past =
+        h.id === next.current?.id
+          ? null
+          : await fetch('/api/history/' + encodeURIComponent(h.id)).then((r) => r.json())
+      if (!past && h.id !== next.current?.id) throw Error('This saved experiment is unavailable.')
+      setFresh(false)
+      setArchived(past)
+      setHome(false)
+      setGoal('balanced')
+      setError('')
+      show()
+      history.replaceState(null, '', '/?run=' + h.id)
+    } catch (e) {
+      setHome(true)
+      setError(e.message)
+    }
+  }
+  function started(run) {
+    setData((prev) => ({ ...prev, current: run }))
+    setArchived()
+    setHome(false)
+    setGoal('balanced')
+    setFresh(false)
+    setError('')
+    show()
+    history.replaceState(null, '', '/?run=' + run.id)
+    window.scrollTo(0, 0)
+  }
+  async function rerun() {
+    send(true)
+    try {
+      started(await launch(project.plan))
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      send(false)
+    }
+  }
   const start = async () => {
     const config = modal.site
       ? { project: modal.site.id, targets: targets.join(','), goal: 'balanced' }
@@ -494,10 +570,7 @@ function App() {
           }
     send(true)
     show()
-    setArchived()
-    setImporting(false)
-    setFresh(false)
-    if (location.search) history.replaceState(null, '', '/')
+
     setError('')
     try {
       const res = await fetch('/api/run?' + new URLSearchParams({ ...config, mode }), {
@@ -505,6 +578,7 @@ function App() {
         headers: { 'x-darwin': 'run' },
       })
       if (!res.ok) throw Error((await res.json()).error)
+      started(await res.json())
       await load()
     } catch (e) {
       setError(e.message)
@@ -515,7 +589,7 @@ function App() {
   if (!data) return <div className="loading">{error || 'Opening Darwin…'}</div>
   const exp = archived || ((!fresh || busy) && data.current?.project ? data.current : null),
     rows = exp?.rows || {}
-  const project =
+  let project =
     exp?.project ||
     (exp
       ? {
@@ -525,10 +599,23 @@ function App() {
           labels: { ...data.mono.labels, A: 'One page' },
         }
       : data.hydrogen)
+  if (project.plan) {
+    const repeat = exp.parents?.find(
+      (k) => JSON.stringify(rows[k]?.design) === JSON.stringify(rows.evolved?.design),
+    )
+    project = {
+      ...project,
+      labels: { ...project.labels, ...(repeat ? { evolved: 'Retest of ' + repeat } : {}) },
+    }
+  }
   const evolution = project.version === 2
   const web = !!project.sourceUrl,
     setup = modal?.mono ? data.mono : project
-  const labels = { baseline: 'Baseline', ...project.labels, evolved: 'Evolved' }
+  const labels = {
+    baseline: 'Baseline',
+    ...project.labels,
+    evolved: project.labels.evolved || 'Evolved',
+  }
   const desc = (k) => (k.length === 1 ? k + ' · ' + labels[k] : labels[k])
   const close = () => show(),
     id = modal?.id,
@@ -536,35 +623,37 @@ function App() {
   const inspect = (id) => show({ type: 'profile', id })
   const lookup = (id) => rows[id]?.design || project.presets[id] || project.base
   const snow = project.id === 'hydrogen'
-  const available = data.remaining
-  const options = mode === 'nexus' && (!data.nexus || !available)
+  const options = mode === 'nexus' && !data.nexus
   return (
     <Context.Provider value={project}>
-      <div className={web ? 'web' : snow ? 'checkout snow' : 'checkout'}>
+      <div className={landing ? 'goalHome' : web ? 'web' : snow ? 'checkout snow' : 'checkout'}>
         <header className="top">
           <div className="frame bar">
             <img src="/darwin.svg" alt="" />
-            <strong>Darwin</strong>
-            <span className="title">{snow ? 'Shopify Hydrogen' : 'Experiment lab'}</span>
-            {!snow && (
-              <a className="backHydrogen" href="/?new">
-                Hydrogen lab
-              </a>
-            )}
-            {!web && (
+            <strong>Darwin</strong><a href="/" style={{color:"#076441",fontSize:"14px"}}>Live workspace</a>
+            <span className="title">
+              {landing ? 'Website lab' : snow ? 'Shopify Hydrogen' : 'Experiment lab'}
+            </span>
+            {!landing && (
               <button
-                className="smallbtn addSite"
+                className="smallbtn newGoal"
                 disabled={busy}
-                onClick={() => setImporting(!importing)}
+                onClick={() => {
+                  setHome(true)
+                  setArchived()
+                  setError('')
+                  setManual(false)
+                  setAddress('')
+                  location.assign('/')
+                }}
               >
                 <Globe size={16} />
-                {importing ? 'Close URL' : 'Website URL'}
+                New experiment
               </button>
             )}
-            <button className="connection" onClick={() => show({ type: 'settings' })}>
-              <i className={data.nexus ? 'on' : ''} />
-              {data.nexus ? 'Nexus Auto' : 'Offline'}
-            </button>
+            <span className="connection">
+              <i className={data.nexus ? 'on' : ''} /> {data.nexus ? 'Nexus Auto' : 'Offline'}
+            </span>
             <button className="smallbtn" onClick={() => show({ type: 'history' })}>
               <History size={18} />
               History
@@ -572,168 +661,196 @@ function App() {
           </div>
         </header>
         <main className="frame">
-          {(web || importing) && (
-            <form className="importer" onSubmit={analyze}>
-              <Globe size={21} />
-              <input
-                type="url"
-                required
-                aria-label="Website URL"
-                placeholder="Enter a public website URL"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-              />
-              <button className="action" disabled={busy || reading || sending}>
-                {reading ? (
-                  <>
-                    <LoaderCircle className="spin" size={16} /> Reading page…
-                  </>
-                ) : (
-                  <>
-                    Analyze URL <ArrowRight size={16} />
-                  </>
-                )}
-              </button>
-              <button
-                type="button"
-                className="example"
-                disabled={busy || reading}
-                onClick={() => {
-                  setGoal('balanced')
-                  show({ type: 'settings', mono: true })
-                }}
-              >
-                Checkout lab
-              </button>
-            </form>
-          )}
-          <div className="hero">
-            <div>
-              <h1>{project.title}</h1>
-              <p>{project.subtitle}</p>
-            </div>
-            <div className="buttons">
-              <button
-                className="icon"
-                aria-label="Experiment settings"
-                onClick={() => show({ type: 'details' })}
-              >
-                <SlidersHorizontal size={20} />
-              </button>
-              <button
-                className="action"
-                disabled={busy || sending}
-                onClick={() => show({ type: 'settings' })}
-              >
-                {busy ? (
-                  <LoaderCircle className="spin" size={18} />
-                ) : (
-                  <Play size={17} fill="currentColor" />
-                )}
-                {busy ? 'Running…' : 'Run experiment'}
-              </button>
-            </div>
-          </div>
-          <nav>
-            {tasks.map((label, index) => (
-              <React.Fragment key={label}>
-                {index > 0 && <i />}
-                <span
-                  className={
-                    (exp?.phase ?? 0) === index
-                      ? 'active'
-                      : (exp?.phase ?? 0) > index
-                        ? 'complete'
-                        : ''
-                  }
-                >
-                  <b>
-                    {exp?.phase > index || exp?.status === 'done' ? <Check size={16} /> : index + 1}
-                  </b>
-                  {label}
-                </span>
-              </React.Fragment>
-            ))}
-          </nav>
-          {archived && (
-            <div className="archive">
-              Viewing {when(archived.started)}{' '}
-              <button onClick={() => setArchived()}>Back to latest</button>
-            </div>
-          )}
-          {(error || exp?.error) && <p role="alert">{error || exp.error}</p>}
-          {evolution ? (
-            <Evolution
-              exp={exp}
-              project={project}
-              show={show}
-              inspect={inspect}
-              preview={(id, spec) => <Preview id={id} spec={spec} />}
+          {landing ? (
+            <GoalLab
+              data={data}
+              openHistory={() => show({ type: 'history' })}
+              openRun={openRun}
+              started={started}
+              manual={manual || !data.nexus}
+              setManual={setManual}
+              address={address}
+              setAddress={setAddress}
+              analyze={analyze}
+              error={error}
+              reading={reading}
             />
           ) : (
-            <div className="candidates">
-              {['A', 'B', 'C'].map((k) => (
-                <Candidate
-                  key={k}
+            <>
+              <div className="hero">
+                <div>
+                  <h1>{project.title}</h1>
+                  <p>
+                    {project.plan
+                      ? project.plan.tasks.map((t) => t.intent).join(' · ')
+                      : project.subtitle}
+                  </p>
+                </div>
+                <div className="buttons">
+                  <button
+                    className="icon"
+                    aria-label="Experiment settings"
+                    onClick={() => show({ type: 'details' })}
+                  >
+                    <SlidersHorizontal size={20} />
+                  </button>
+                  <button
+                    className="action"
+                    disabled={busy || sending}
+                    onClick={project.plan ? rerun : () => show({ type: 'settings' })}
+                  >
+                    {busy ? (
+                      <LoaderCircle className="spin" size={18} />
+                    ) : (
+                      <Play size={17} fill="currentColor" />
+                    )}
+                    {busy ? 'Running…' : project.plan ? 'Rerun locked tests' : 'Run experiment'}
+                  </button>
+                </div>
+              </div>
+              {project.plan && <LockedPlan project={project} save={save} exp={exp} />}
+              <nav>
+                {tasks.map((label, index) => (
+                  <React.Fragment key={label}>
+                    {index > 0 && <i />}
+                    <span
+                      className={
+                        (exp?.phase ?? 0) === index
+                          ? 'active'
+                          : (exp?.phase ?? 0) > index
+                            ? 'complete'
+                            : ''
+                      }
+                    >
+                      <b>
+                        {exp?.phase > index || exp?.status === 'done' ? (
+                          <Check size={16} />
+                        ) : (
+                          index + 1
+                        )}
+                      </b>
+                      {label}
+                    </span>
+                  </React.Fragment>
+                ))}
+              </nav>
+              {archived && (
+                <div className="archive">
+                  Viewing {when(archived.started)}{' '}
+                  <button onClick={() => openRun(data.current)}>Back to latest</button>
+                </div>
+              )}
+              {(error || exp?.error) && <p role="alert">{error || exp.error}</p>}
+              {evolution ? (
+                <Evolution
                   exp={exp}
-                  id={k}
-                  row={rows[k]}
-                  spec={lookup(k)}
-                  open={() => inspect(k)}
+                  project={project}
+                  show={show}
+                  inspect={inspect}
+                  preview={(id, spec) => <Preview id={id} spec={spec} />}
                 />
-              ))}
-            </div>
+              ) : (
+                <div className="candidates">
+                  {['A', 'B', 'C'].map((k) => (
+                    <Candidate
+                      key={k}
+                      exp={exp}
+                      id={k}
+                      row={rows[k]}
+                      spec={lookup(k)}
+                      open={() => inspect(k)}
+                    />
+                  ))}
+                </div>
+              )}
+              {exp?.winner && (
+                <Summary
+                  exp={exp}
+                  replay={() => show({ type: 'replay' })}
+                  open={() => show({ type: 'compare' })}
+                />
+              )}
+              {exp?.status === 'running' && (
+                <div className="logline">
+                  <LoaderCircle size={17} className="spin" />
+                  {evolution && exp.phase === 0 && rows.baseline?.testing
+                    ? 'Baseline · ' +
+                      project.scenarios[rows.baseline.testing] +
+                      (rows.baseline.progress?.id === rows.baseline.testing
+                        ? ' · ' + rows.baseline.progress.action
+                        : '')
+                    : evolution && exp.phase === 4 && rows.evolved?.testing
+                      ? 'Retesting · ' +
+                        project.scenarios[rows.evolved.testing] +
+                        (rows.evolved.progress?.id === rows.evolved.testing
+                          ? ' · ' + rows.evolved.progress.action
+                          : '')
+                      : exp.events.at(-1)?.message || 'Preparing experiment'}
+                  <span>
+                    {Object.values(rows).reduce((n, row) => n + (row.checks?.length || 0), 0)} /{' '}
+                    {Object.keys(project.scenarios).length * 5} checks
+                  </span>
+                </div>
+              )}
+              {project.plan && exp?.parents && (
+                <div className="lineage">
+                  <b>
+                    {exp.parents.length
+                      ? 'Passed all checks · ' + exp.parents.join(' + ')
+                      : 'Original retained'}
+                  </b>
+                  {['A', 'B', 'C']
+                    .filter((id) => rows[id]?.rejected)
+                    .map((id) => (
+                      <p key={id}>
+                        {id} eliminated · {project.scenarios[rows[id].rejected.check]} ·{' '}
+                        {rows[id].rejected.issue}
+                      </p>
+                    ))}
+                  {rows.evolved && (
+                    <p>
+                      {labels.evolved.startsWith('Retest')
+                        ? labels.evolved + ' · Same layout, tone and links.'
+                        : 'Nexus proposal · ' + rows.evolved.reason}
+                    </p>
+                  )}
+                </div>
+              )}
+              <Results data={project} exp={exp} show={show} />
+              {exp && (
+                <details>
+                  <summary>
+                    Run log ·{' '}
+                    {exp.mode === 'nexus'
+                      ? Object.values(exp.rows).some((r) => r.fallback)
+                        ? 'Nexus Auto + local fallback'
+                        : 'Nexus Auto'
+                      : 'Local presets'}{' '}
+                    · {when(exp.started)}
+                  </summary>
+                  <p>{project.goals[exp.goal]}</p>
+                  {exp.events.map((e, i) => (
+                    <p key={i}>
+                      <code>{seconds(e.ms)}</code> {e.message}
+                    </p>
+                  ))}
+                </details>
+              )}
+              <footer>
+                {project.footer}{' '}
+                <button
+                  className="example"
+                  disabled={busy}
+                  onClick={() => {
+                    setGoal('balanced')
+                    show({ type: 'settings', mono: true })
+                  }}
+                >
+                  Mono checkout lab
+                </button>
+              </footer>
+            </>
           )}
-          {exp?.winner && (
-            <Summary
-              exp={exp}
-              replay={() => show({ type: 'replay' })}
-              open={() => show({ type: 'compare' })}
-            />
-          )}
-          {exp?.status === 'running' && (
-            <div className="logline">
-              <LoaderCircle size={17} className="spin" />
-              {evolution && exp.phase === 0 && rows.baseline?.testing
-                ? 'Baseline · ' +
-                  project.scenarios[rows.baseline.testing] +
-                  (rows.baseline.progress?.id === rows.baseline.testing
-                    ? ' · ' + rows.baseline.progress.action
-                    : '')
-                : evolution && exp.phase === 4 && rows.evolved?.testing
-                  ? 'Retesting · ' +
-                    project.scenarios[rows.evolved.testing] +
-                    (rows.evolved.progress?.id === rows.evolved.testing
-                      ? ' · ' + rows.evolved.progress.action
-                      : '')
-                  : exp.events.at(-1)?.message || 'Preparing experiment'}
-              <span>
-                {Object.values(rows).reduce((n, row) => n + (row.checks?.length || 0), 0)} /{' '}
-                {Object.keys(project.scenarios).length * 5} checks
-              </span>
-            </div>
-          )}
-          <Results data={project} exp={exp} show={show} />
-          {exp && (
-            <details>
-              <summary>
-                Run log ·{' '}
-                {exp.mode === 'nexus'
-                  ? Object.values(exp.rows).some((r) => r.fallback)
-                    ? 'Nexus Auto + local fallback'
-                    : 'Nexus Auto'
-                  : 'Local presets'}{' '}
-                · {when(exp.started)}
-              </summary>
-              <p>{project.goals[exp.goal]}</p>
-              {exp.events.map((e, i) => (
-                <p key={i}>
-                  <code>{seconds(e.ms)}</code> {e.message}
-                </p>
-              ))}
-            </details>
-          )}
-          <footer>{project.footer}</footer>
         </main>
         {modal?.type === 'targets' && (
           <Modal title="Choose destination links" close={close}>
@@ -824,11 +941,8 @@ function App() {
                 Generation
                 <select value={mode} onChange={(e) => setMode(e.target.value)}>
                   <option value="offline">Local presets · No API calls</option>
-                  <option value="nexus" disabled={!data.nexus || !available}>
-                    Nexus Auto ·{' '}
-                    {data.nexus
-                      ? available + (available === 1 ? ' run left' : ' runs left')
-                      : 'Key required'}
+                  <option value="nexus" disabled={!data.nexus}>
+                    Nexus Auto · {data.nexus ? 'Live · No local run cap' : 'Key required'}
                   </option>
                 </select>
               </label>
@@ -855,7 +969,7 @@ function App() {
               <p>
                 {!modal.site && !setup.sourceUrl && setup.goals[goal]}{' '}
                 {mode === 'nexus'
-                  ? 'Four model requests use your Nexus account. Sends design constraints and metrics. Page content stays local.'
+                  ? 'Up to four requests per run use your Fireworks allowance. No local run cap. Page content stays local.'
                   : 'Uses fixed designs and a local combination rule.'}
               </p>
               <button className="action" disabled={busy || options || sending} onClick={start}>
@@ -876,11 +990,16 @@ function App() {
               </p>
               <b>Generation</b>
               <p>
-                Choose Nexus Auto to generate designs from a fixed set of controls, or local presets
-                to run without an API key. Each new live run makes four model requests.
+                {project.plan
+                  ? 'A rerun measures the saved snapshot against the same tasks. Nexus proposes three designs, then combines traits from passing parents. Every task must be at least as fast as the original. A rerun uses up to four model requests.'
+                  : 'Choose Nexus Auto or local presets to run without an API key. Each live run uses up to four requests. Fireworks account limits apply.'}
               </p>
-              <button className="action" onClick={() => show({ type: 'settings' })}>
-                Configure run <ChevronRight size={16} />
+              <button
+                className="action"
+                disabled={busy || sending}
+                onClick={project.plan ? rerun : () => show({ type: 'settings' })}
+              >
+                {project.plan ? 'Rerun locked tests' : 'Configure run'} <ChevronRight size={16} />
               </button>
             </div>
           </Modal>
@@ -890,24 +1009,13 @@ function App() {
             <div className="note">
               {!data.history.length && 'No runs yet.'}
               {data.history.map((h) => (
-                <button
-                  className="history"
-                  key={h.id}
-                  onClick={async () => {
-                    setFresh(false)
-                    setArchived(
-                      h.id === data.current?.id
-                        ? null
-                        : await (await fetch('/api/history/' + h.id)).json(),
-                    )
-                    close()
-                  }}
-                >
+                <button className="history" key={h.id} onClick={() => openRun(h)}>
                   <Clock3 size={18} />
                   <span>
                     {h.title} · {when(h.started)}
                     <small>
-                      {h.mode === 'nexus' ? 'Nexus Auto' : 'Local presets'} · {h.status} · {h.goal}
+                      {h.mode === 'nexus' ? 'Nexus Auto' : 'Local presets'} · {h.status} ·{' '}
+                      {h.objective || h.goal}
                     </small>
                   </span>
                   <ChevronRight size={17} />
@@ -956,6 +1064,7 @@ function App() {
                     </>
                   )}
                   <p>{check.issue || check.trail.join(' → ')}</p>
+                  {check.retried && <p>Retried after {check.retried}</p>}
                   <img
                     className="proof"
                     alt="Screenshot from the automated browser test"

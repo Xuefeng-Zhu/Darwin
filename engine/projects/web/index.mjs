@@ -10,7 +10,7 @@ export function navigation(site, design, local = true) {
     !Object.values(layouts).includes(layout) ||
     !Object.hasOwn(colors, tone) ||
     !Array.isArray(links) ||
-    links.length > 3
+    links.length > 4
   )
     throw Error('Invalid navigation')
   const menu = layout === 'menu',
@@ -61,7 +61,7 @@ async function exercise(site, browser, origin, design, id, proof, frames) {
   const page = await browser.newPage({
     viewport: mobile ? { width: 390, height: 844 } : { width: 1280, height: 800 },
   })
-  page.setDefaultTimeout(2700)
+  page.setDefaultTimeout(7000)
   const shot = (path) => page.screenshot({ path, type: 'jpeg', quality: 84 })
   const frame = () => shot(frames + '-' + trail.length + '.jpg')
   const result = { id, trail, pass: false }
@@ -151,6 +151,7 @@ async function exercise(site, browser, origin, design, id, proof, frames) {
       await frame()
     }
   } catch (e) {
+    if (e.name === 'TimeoutError') result.timedOut = true
     result.issue = e.message.split('\n')[0].slice(0, 140)
   } finally {
     try {
@@ -165,11 +166,11 @@ export function webProject(site, paths) {
   const targets = paths.map((id) => site.links.find((l) => l.id === id))
   if (
     !paths.length ||
-    paths.length > 3 ||
+    paths.length > 4 ||
     new Set(paths).size !== paths.length ||
     targets.some((l) => !l)
   )
-    throw Error('Select one to three valid links.')
+    throw Error('Select one to four valid links.')
   const presets = {
     A: { layout: 'bar', tone: 'ocean', links: paths.slice(0, 2) },
     B: { layout: 'menu', tone: 'ink', links: paths },

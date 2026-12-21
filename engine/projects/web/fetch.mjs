@@ -35,8 +35,9 @@ export function publicUrl(raw) {
 }
 // Resolve, validate and pin the socket address on each request, including redirects.
 // No browser cookies, credentials, request bodies or client headers are forwarded.
-export async function readPublic(raw, max = 2000000, redirects = 4) {
+export async function readPublic(raw, max = 2000000, redirects = 4, options = {}) {
   const u = publicUrl(raw)
+  options.check?.(u)
   const name = u.hostname.replace(/^\[|\]$/g, '')
   const answers = await dns.lookup(name, { all: true, verbatim: false })
   if (!answers.length || answers.some((a) => !isPublic(a.address)))
@@ -56,7 +57,9 @@ export async function readPublic(raw, max = 2000000, redirects = 4) {
           'Accept-Encoding': 'identity',
           Accept: '*/*',
         },
-        signal: AbortSignal.timeout(11000),
+        signal: options.signal
+          ? AbortSignal.any([options.signal, AbortSignal.timeout(11000)])
+          : AbortSignal.timeout(11000),
       },
       (response) => {
         const status = response.statusCode
@@ -84,6 +87,7 @@ export async function readPublic(raw, max = 2000000, redirects = 4) {
           resolve({
             url: u.href,
             body: Buffer.concat(chunks),
+            mime: response.headers['content-type'],
             type: response.headers['content-type']?.split(';')[0].trim().toLowerCase() || '',
           }),
         )
@@ -93,5 +97,5 @@ export async function readPublic(raw, max = 2000000, redirects = 4) {
   })
   if (!result.redirect) return result
   if (!redirects) throw Error('Too many redirects.')
-  return readPublic(result.redirect, max, redirects - 1)
+  return readPublic(result.redirect, max, redirects - 1, options)
 }
